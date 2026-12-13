@@ -1,0 +1,168 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PainelTeste.ViewModels"
+        xmlns:v="using:PainelTeste.Views"
+        xmlns:m="using:PainelTeste.Modelo"
+        x:Class="PainelTeste.Views.MainWindow"
+        x:DataType="vm:ShellViewModel"
+        Title="DEFA — força de arco"
+        Width="1560" Height="900"
+        MinWidth="1280" MinHeight="700"
+        Background="#8E8E8E">
+
+  <!--
+    A casca, e só ela, define onde as coisas ficam.
+
+    A ANSI/ISA-101 pede regiões fixas: contexto no mesmo lugar, estado do
+    processo no mesmo lugar, ações no mesmo lugar. Aqui o cabeçalho e a faixa de
+    estado pertencem à janela, não às telas — então trocar de tela não move o
+    número da força nem esconde um aviso de desvio.
+
+    Isso difere do mockup em um ponto, de propósito: lá a faixa de estado só
+    existia na tela de operação, porque cada prancheta era uma página solta.
+    Aviso de desvio que desaparece ao abrir os ajustes é o contrário do que a
+    norma quer.
+  -->
+
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:OperacaoViewModel"><v:OperacaoView/></DataTemplate>
+    <DataTemplate DataType="vm:BancadaViewModel"><v:BancadaView/></DataTemplate>
+    <DataTemplate DataType="vm:AjustesViewModel"><v:AjustesView/></DataTemplate>
+  </Window.DataTemplates>
+
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <!-- ========== Contexto: sempre no mesmo lugar ========== -->
+    <Border Grid.Row="0" Classes="barra" Padding="24,10"
+            BorderBrush="{StaticResource BordaForte}" BorderThickness="0,0,0,1">
+      <!--
+        A navegação fica presa no centro, e o resto se vira.
+
+        Antes a identificação morava numa coluna Auto à esquerda: ela crescia a
+        cada letra digitada no modelo do protetor, e empurrava Operação,
+        Bancada e Ajustes para o lado junto. Alvo de clique que muda de lugar
+        porque alguém escreveu um nome comprido é defeito, não detalhe — e a
+        ISA-101 pede região fixa justamente para o operador não precisar reler a
+        tela antes de cada clique.
+
+        Com as duas pontas em estrela e a navegação em Auto no meio, as pontas
+        dividem igualmente o que sobra e o centro não se move nunca. O texto da
+        identificação passa a ser cortado com reticências em vez de empurrar.
+      -->
+      <Grid ColumnDefinitions="*,Auto,*">
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="18"
+                    VerticalAlignment="Center" ClipToBounds="True">
+          <TextBlock Text="DEFA" FontSize="17" FontWeight="Bold"
+                     Foreground="{StaticResource Tinta}" VerticalAlignment="Center"/>
+          <TextBlock Classes="val" FontSize="13" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"
+                     Text="{Binding ContextoEnsaio}"/>
+          <!-- Havia aqui o nome da tela ("AJUSTES · FORA DA OPERAÇÃO"). Saiu:
+               o botão da tela atual já fica marcado logo ao lado, e o texto
+               repetido só poluía o cabeçalho. -->
+        </StackPanel>
+
+        <!-- Navegação. Fica no cabeçalho, e não no rodapé como nas
+             pranchetas: no rodapé ela brigava por espaço com a ação principal
+             do ensaio, que é o botão que mais se aperta no programa. -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="1"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Button Classes.nav="True" Classes.atual="{Binding NaOperacao}"
+                  Content="Operação" Command="{Binding IrParaOperacaoCommand}"/>
+          <Button Classes.nav="True" Classes.atual="{Binding NaBancada}"
+                  Content="Bancada" Command="{Binding IrParaBancadaCommand}"/>
+          <Button Classes.nav="True" Classes.atual="{Binding NosAjustes}"
+                  Content="Ajustes" Command="{Binding IrParaAjustesCommand}"/>
+        </StackPanel>
+
+        <!-- Onde está a placa. Sem porta para escolher nem botão de
+             conectar: ligar o cabo basta, e este texto só conta o que a busca
+             automática está fazendo. -->
+        <TextBlock Grid.Column="2" Classes="val" FontSize="12"
+                   HorizontalAlignment="Right" VerticalAlignment="Center"
+                   Foreground="{StaticResource TintaSec}"
+                   TextTrimming="CharacterEllipsis"
+                   Text="{Binding TextoConexao}"/>
+
+      </Grid>
+    </Border>
+
+    <!-- ========== Estado da bancada: sempre presente ========== -->
+    <Border Grid.Row="1" Background="{StaticResource Borda}"
+            BorderBrush="{StaticResource BordaForte}" BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*">
+
+        <ItemsControl Grid.Column="0" ItemsSource="{Binding Estado.Medidores}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="1"/>
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="m:Medidor">
+              <Border Background="{StaticResource FundoPainel}" Padding="16,11" MinWidth="236">
+                <StackPanel Spacing="7">
+                  <TextBlock Classes="rot" Text="{Binding Titulo}"/>
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Classes="leitura" Text="{Binding TextoValor}"/>
+                    <TextBlock Classes="unidade" Text="{Binding Unidade}"
+                               VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                  </StackPanel>
+
+                  <!-- A faixa clara é o aceitável; o traço é onde estamos -->
+                  <Border Classes="trilha" Width="200">
+                    <Canvas ClipToBounds="False">
+                      <Border Background="{StaticResource FaixaNormal}" Height="12"
+                              Canvas.Top="0"
+                              Canvas.Left="{Binding FaixaEsquerda}"
+                              Width="{Binding FaixaLargura}"/>
+                      <Border Background="{StaticResource Tinta}" Width="3" Height="18"
+                              Canvas.Top="-3"
+                              Canvas.Left="{Binding Ponteiro}"/>
+                    </Canvas>
+                  </Border>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Desvio: o único ponto colorido do programa inteiro -->
+        <Border Grid.Column="1" Background="{Binding FundoDesvio}" Padding="18,11"
+                MinWidth="240">
+          <StackPanel VerticalAlignment="Center" Spacing="5">
+            <TextBlock Classes="rot" Text="{Binding TituloDesvio}"
+                       Foreground="{Binding TintaDesvio}"/>
+            <TextBlock FontSize="13" TextWrapping="Wrap"
+                       Text="{Binding TextoDesvio}"
+                       Foreground="{Binding TintaDesvio}"/>
+          </StackPanel>
+        </Border>
+
+      </Grid>
+    </Border>
+
+    <!-- ========== A tela ========== -->
+    <ContentControl Grid.Row="2" Content="{Binding TelaAtual}"/>
+
+    <!-- ========== Linha de estado ========== -->
+    <!-- Some na operação. Ela narra cada comando — "tare aplicado", "Motor
+         desligado" —, o que serve a quem ajusta a bancada e só atrapalha quem
+         conduz o ensaio. A operação mostra os próprios avisos no rodapé dela. -->
+    <Border Grid.Row="3" Classes="barra" Padding="24,9"
+            BorderBrush="{StaticResource BordaForte}" BorderThickness="0,1,0,0"
+            IsVisible="{Binding !NaOperacao}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" FontSize="13" VerticalAlignment="Center"
+                   Foreground="{StaticResource Tinta}"
+                   TextTrimming="CharacterEllipsis"
+                   Text="{Binding StatusTexto}"/>
+        <TextBlock Grid.Column="1" Classes="val" FontSize="12" VerticalAlignment="Center"
+                   Foreground="{StaticResource TintaSec}"
+                   Text="{Binding Estado.VersaoFirmware}"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</Window>

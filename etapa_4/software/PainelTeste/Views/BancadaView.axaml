@@ -1,0 +1,685 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PainelTeste.ViewModels"
+             x:Class="PainelTeste.Views.BancadaView"
+             x:DataType="vm:BancadaViewModel">
+
+  <!--
+    A tela de diagnóstico: tudo que a placa reporta e o controle direto do eixo.
+
+    Três colunas iguais, que crescem com a janela. Antes a primeira era estreita
+    e as outras duas tinham teto, e numa tela larga sobrava um terço vazio à
+    direita enquanto os valores se apertavam no resto. Cada coluna tem um
+    assunto: alimentação e medição, motor, eixo.
+
+    Cada painel é uma ficha, como a identificação do ensaio: faixa de título e
+    linhas de rótulo e valor. O rótulo tem largura fixa e o valor vem logo
+    depois dele, e não encostado na borda oposta — assim o número fica perto do
+    nome dele em qualquer largura de janela.
+
+    Nada aqui fica verde por estar funcionando. A ISA-101 reserva cor para
+    desvio, e o desvio pinta o próprio valor: a linha existe sempre e só muda de
+    cor. Os quadros que apareciam embaixo dos painéis empurravam o resto da
+    coluna ao surgir e não diziam qual valor estava errado; o que eles mandavam
+    fazer foi para a faixa de aviso do cabeçalho.
+
+    O texto que explica fica no "?" de cada painel. Esta tela existe para ser
+    varrida com o olho à procura do valor estranho, e frase no meio dos números
+    atrapalha exatamente isso.
+  -->
+
+  <!-- O recuo vai na margem da grade, não no Padding do ScrollViewer: ali ele
+       desloca o conteúdo sem encolher a área, e o que passa da borda direita é
+       cortado em vez de rolar. -->
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid Margin="20,16" ColumnDefinitions="*,18,*,18,*">
+
+      <!-- ===================== Alimentação e medição ===================== -->
+      <StackPanel Grid.Column="0" Spacing="14">
+
+        <!-- Os dois barramentos numa tabela: cada grandeza numa linha, cada
+             barramento numa coluna, e a comparação entre eles sai de graça. -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="ALIMENTAÇÃO"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="24 V alimenta o driver do motor. 5 V alimenta o regulador de 3,3 V, que alimenta o microcontrolador, o conversor da célula, o display e os demais circuitos lógicos.&#10;&#10;O pico de corrente é o maior valor do último segundo, e não a leitura do instante: um pico sob carga dura milissegundos e não apareceria numa amostra isolada."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid ColumnDefinitions="170,*,*" RowDefinitions="Auto,30,30,30,30">
+                <TextBlock Grid.Row="0" Grid.Column="1" Classes="secao"
+                           HorizontalAlignment="Right" Margin="0,0,6,4" Text="24 V"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Classes="secao"
+                           HorizontalAlignment="Right" Margin="0,0,6,4" Text="5 V"/>
+
+                <TextBlock Grid.Row="1" Classes="chave" Text="Tensão"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Tensao24, StringFormat='{}{0:N2} V'}"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Tensao5, StringFormat='{}{0:N2} V'}"/>
+
+                <TextBlock Grid.Row="2" Classes="chave" Text="Corrente"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Corrente24Ma, StringFormat='{}{0:N1} mA'}"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Corrente5Ma, StringFormat='{}{0:N1} mA'}"/>
+
+                <TextBlock Grid.Row="3" Classes="chave" Text="Potência"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Potencia24, StringFormat='{}{0:N2} W'}"/>
+                <TextBlock Grid.Row="3" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Potencia5, StringFormat='{}{0:N2} W'}"/>
+
+                <TextBlock Grid.Row="4" Classes="chave" Text="Pico de corrente"/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Corrente24Max, StringFormat='{}{0:N1} mA'}"/>
+                <TextBlock Grid.Row="4" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding Estado.Corrente5Max, StringFormat='{}{0:N1} mA'}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="CÉLULA DE CARGA"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="Medidas instantâneas da célula de carga.&#10;&#10;Filtradas: a leitura depois do filtro e da tara.&#10;Brutas: o número direto do conversor, sem filtro nem tara.&#10;Conversões: quantas leituras o conversor entregou desde que a placa ligou.&#10;Descartadas: quantas delas o filtro rejeitou.&#10;Escala: quantas contagens valem um grama, definida na calibração.&#10;Fim de escala: o conversor no limite da faixa, que costuma ser célula solta ou ponte sem excitação."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Força"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Forca, StringFormat='{}{0:N3} N'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Massa"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Massa, StringFormat='{}{0:N2} g'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Contagens filtradas"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Peso, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Contagens brutas"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.PesoBruto, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Conversões"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Conversoes, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Descartadas"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Descartadas, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Escala"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.EscalaTexto}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Calibração"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoCalibracao}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Fim de escala"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Classes.desvio="{Binding Estado.Saturado}"
+                           Text="{Binding Estado.TextoSaturado}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <TextBlock Classes="faixa" Text="AMBIENTE"/>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Temperatura"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Temperatura, StringFormat='{}{0:N2} °C'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Umidade"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Umidade, StringFormat='{}{0:N1} %'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Pressão"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.Pressao, StringFormat='{}{0:N1} hPa'}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- A conexão é automática; o painel diz onde a placa está e dá o
+             único controle que sobrou, o de soltar a porta para gravar o
+             firmware. -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="PLACA"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="A conexão é automática: o programa reconhece a placa quando o cabo USB é ligado e reconecta sozinho se ela reiniciar.&#10;&#10;Liberar a porta solta a USB para gravar o firmware com o programa aberto. Enquanto estiver liberada, o programa não reconecta; depois da gravação, use Voltar a conectar."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Porta"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.Porta}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Firmware"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.VersaoFirmware}"/>
+              </Grid>
+
+              <UniformGrid Classes="acoes" Columns="1">
+                <Button Content="{Binding TextoBotaoPorta}"
+                        Command="{Binding AlternarPortaCommand}"/>
+              </UniformGrid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+
+      <!-- ===================== Motor ===================== -->
+      <StackPanel Grid.Column="2" Spacing="14">
+
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="DRIVER DO MOTOR"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="O que o TMC2209 confirma pela UART.&#10;&#10;As bobinas só ficam energizadas durante o movimento e um instante depois dele: o fuso é autotravante e segura o eixo sozinho, e o motor energizado perturba a leitura da célula.&#10;&#10;O microstep é o fator que converte passo em milímetro. Se o chip não confirmar 1/16, a linha fica em desvio e toda distância em mm deixa de valer.&#10;&#10;As correntes se mudam em Ajustes."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Comunicação"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Classes.desvio="{Binding Estado.DriverSemResposta}"
+                           Text="{Binding Estado.TextoDriver}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Bobinas"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoBobinas}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Corrente de ensaio"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.CorrenteAplicada, StringFormat='{}{0} mA'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Corrente de fim de curso"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.CorrenteReferencia, StringFormat='{}{0} mA'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Microstep"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Classes.desvio="{Binding Estado.EscalaSuspeita}"
+                           Text="{Binding Estado.TextoMicrostep}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Falhas"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Classes.desvio="{Binding Estado.HaFalhaDriver}"
+                           Text="{Binding Estado.TextoFalhaDriver}"/>
+              </Grid>
+
+              <UniformGrid Classes="acoes" Columns="1">
+                <Button Content="Testar driver" Command="{Binding TestarDriverCommand}"/>
+              </UniformGrid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Uma linha por número. As frases que explicavam o limiar ("na placa:
+             25 · dispara abaixo de 50", "carga de repouso 80, disparo em 50,
+             folga de 30") viraram as linhas que elas descreviam. -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="CARGA DO STALLGUARD"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="O esforço que o motor está sentindo, medido pelo próprio chip. O número é alto com o eixo girando livre e cai quando ele encosta em algo — é essa queda que a placa usa para achar o batente. Parado não há o que medir.&#10;&#10;O chip acusa batente quando a carga cai abaixo do DOBRO do limiar. Esse ponto precisa ficar abaixo da carga de repouso, que a placa mede a cada referenciamento; a folga é a distância entre os dois, e precisa ser positiva.&#10;&#10;Na barra, o traço cheio é o ponto de disparo e o vazado é a carga de repouso. O limiar se muda em Ajustes."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Border Classes="trilha" Width="200" Margin="6,6,0,10">
+                <Canvas ClipToBounds="False">
+                  <Border Background="{StaticResource Preenche}" Height="12" Canvas.Top="0"
+                          Canvas.Left="0" Width="{Binding Estado.LarguraCarga}"/>
+                  <Border Background="{StaticResource Tinta}" Width="2" Height="18"
+                          Canvas.Top="-3" Canvas.Left="{Binding Estado.PosicaoDisparo}"/>
+                  <Border Background="{StaticResource FaixaNormal}" Width="2" Height="18"
+                          BorderBrush="{StaticResource Tinta}" BorderThickness="1"
+                          IsVisible="{Binding Estado.TemCargaLivre}"
+                          Canvas.Top="-3" Canvas.Left="{Binding Estado.PosicaoCargaLivre}"/>
+                </Canvas>
+              </Border>
+
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Carga agora"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoCarga}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Limiar gravado"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.CargaLimiar}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Dispara abaixo de"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.DisparoPlaca}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Carga de repouso"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoCargaRepouso}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Folga até o disparo"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Classes.desvio="{Binding Estado.LimiarImpossivel}"
+                           Text="{Binding Estado.TextoFolga}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Pino DIAG"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoPinoDiag}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Período do passo"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.PeriodoPasso, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Leituras descartadas"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Text="{Binding Estado.ErrosLeitura, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Cada botão com o nome dele em cima e a contagem embaixo. -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="BOTÕES DA PLACA"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="Os quatro botões físicos da placa. O quadrado escurece enquanto o botão está pressionado, e o número conta quantas vezes ele foi apertado desde o último Zerar. Serve para conferir a fiação dos botões sem abrir o firmware."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid ColumnDefinitions="*,*,*,*,Auto" RowDefinitions="Auto,Auto,Auto">
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Classes="secao" Margin="0,0,0,5" Text="B1"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Classes="secao" Margin="0,0,0,5" Text="B2"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Classes="secao" Margin="0,0,0,5" Text="B3"/>
+                <TextBlock Grid.Row="0" Grid.Column="3" Classes="secao" Margin="0,0,0,5" Text="B4"/>
+
+                <Panel Grid.Row="1" Grid.Column="0" Height="22" Width="40" HorizontalAlignment="Left">
+                  <Border Background="{StaticResource Trilha}" IsVisible="{Binding !Estado.B1}"
+                          BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                  <Border Background="{StaticResource Tinta}" IsVisible="{Binding Estado.B1}"/>
+                </Panel>
+                <Panel Grid.Row="1" Grid.Column="1" Height="22" Width="40" HorizontalAlignment="Left">
+                  <Border Background="{StaticResource Trilha}" IsVisible="{Binding !Estado.B2}"
+                          BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                  <Border Background="{StaticResource Tinta}" IsVisible="{Binding Estado.B2}"/>
+                </Panel>
+                <Panel Grid.Row="1" Grid.Column="2" Height="22" Width="40" HorizontalAlignment="Left">
+                  <Border Background="{StaticResource Trilha}" IsVisible="{Binding !Estado.B3}"
+                          BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                  <Border Background="{StaticResource Tinta}" IsVisible="{Binding Estado.B3}"/>
+                </Panel>
+                <Panel Grid.Row="1" Grid.Column="3" Height="22" Width="40" HorizontalAlignment="Left">
+                  <Border Background="{StaticResource Trilha}" IsVisible="{Binding !Estado.B4}"
+                          BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                  <Border Background="{StaticResource Tinta}" IsVisible="{Binding Estado.B4}"/>
+                </Panel>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Classes="dado" Padding="0,4,0,0"
+                           Text="{Binding Estado.ContagemB1}"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Classes="dado" Padding="0,4,0,0"
+                           Text="{Binding Estado.ContagemB2}"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Classes="dado" Padding="0,4,0,0"
+                           Text="{Binding Estado.ContagemB3}"/>
+                <TextBlock Grid.Row="2" Grid.Column="3" Classes="dado" Padding="0,4,0,0"
+                           Text="{Binding Estado.ContagemB4}"/>
+
+                <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="4" Classes="compacto"
+                        VerticalAlignment="Center" MinWidth="80" Content="Zerar"
+                        Command="{Binding ZerarContagemBotoesCommand}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Cada barra com a cor dela escrita ao lado, e o valor de 0 a 255. -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="LED DE STATUS"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="Teste de cores do LED RGB da placa. Cada barra vai de 0 a 255, e a cor é aplicada enquanto a barra é arrastada."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid ColumnDefinitions="28,*,56" RowDefinitions="34,34,34">
+                <TextBlock Grid.Row="0" Classes="chave" Text="R"/>
+                <Slider Grid.Row="0" Grid.Column="1" VerticalAlignment="Center"
+                        Minimum="0" Maximum="255" Value="{Binding LedVermelho}"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding LedVermelho, StringFormat='{}{0:N0}'}"/>
+
+                <TextBlock Grid.Row="1" Classes="chave" Text="G"/>
+                <Slider Grid.Row="1" Grid.Column="1" VerticalAlignment="Center"
+                        Minimum="0" Maximum="255" Value="{Binding LedVerde}"/>
+                <TextBlock Grid.Row="1" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding LedVerde, StringFormat='{}{0:N0}'}"/>
+
+                <TextBlock Grid.Row="2" Classes="chave" Text="B"/>
+                <Slider Grid.Row="2" Grid.Column="1" VerticalAlignment="Center"
+                        Minimum="0" Maximum="255" Value="{Binding LedAzul}"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Classes="dado" HorizontalAlignment="Right"
+                           Text="{Binding LedAzul, StringFormat='{}{0:N0}'}"/>
+              </Grid>
+
+              <Grid ColumnDefinitions="Auto,12,Auto" Margin="0,10,0,0">
+                <Border Grid.Column="0" Width="56" Height="30" Background="{Binding CorAtual}"
+                        BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                <Button Grid.Column="2" Classes="compacto" MinWidth="80" Content="Apagar"
+                        Command="{Binding ApagarLedCommand}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+
+      <!-- ===================== Eixo ===================== -->
+      <StackPanel Grid.Column="4" Spacing="14">
+
+        <!-- Milímetros primeiro, como em todo o resto do programa. Os passos
+             ficam numa linha própria, para conferir contra a telemetria. -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="EIXO"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="Posições contadas da origem, que fica no batente do corpo do motor; daí o eixo anda em direção ao prato.&#10;&#10;O início e o fim do curso são os limites que a placa impõe: ela recusa qualquer movimento para fora deles. O fim do curso é a posição de medição — além dela o eixo iria contra o prato.&#10;&#10;Origem perdida quer dizer que a contagem continua, mas deixou de corresponder ao mecanismo: um passo se perdeu, ou o motor foi desligado andando."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Posição"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoPosicaoMm}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Posição em passos"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoPosicao}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Destino"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoDestino}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Movimento"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoMovimento}"/>
+              </Grid>
+              <!-- Ver a rampa subir e descer é o que separa "indo devagar" de
+                   "perdendo passo". -->
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Velocidade"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoVelocidade}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Origem"/>
+                <TextBlock Grid.Column="1" Classes="dado"
+                           Classes.desvio="{Binding Estado.ReferenciaSuspeita}"
+                           Text="{Binding Estado.TextoOrigem}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Sentido de avanço"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoSentido}"/>
+              </Grid>
+
+              <Border Classes="divisa"/>
+
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Posição afastada"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoAfastada}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Posição de medição"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoMedicao}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Início do curso"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoInicioCurso}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Fim do curso"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoFimCurso}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Proteção de curso"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoProtecao}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!--
+          Deslocamento manual, em grade.
+
+          Três blocos, um embaixo do outro, cada um com o que precisa e nada
+          mais: mover por passo, ir para uma posição, e as duas paradas. Campo,
+          unidade e equivalente em passos ficam em colunas fixas, e os botões em
+          fileiras de largura igual — Recuar e Avançar lado a lado, Parar e
+          Desligar lado a lado, na mesma medida.
+        -->
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="DESLOCAMENTO MANUAL"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="Move o eixo para conferir o mecanismo; nada aqui fica gravado.&#10;&#10;Avançar anda em direção ao prato, e Recuar em direção ao motor. Ir manda o eixo à posição digitada, contada da origem.&#10;&#10;Parar freia com rampa e mantém a contagem. Desligar o motor corta as bobinas na hora: parado não custa nada, porque o fuso segura o eixo; andando, a origem se perde.&#10;&#10;A placa recusa movimento para fora do curso e acima de 2,5 mm/s, e diz o motivo na barra de estado."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+
+              <TextBlock Classes="secao" Margin="0,2,0,6" Text="MOVER POR PASSO"/>
+
+              <Grid ColumnDefinitions="110,96,50,*" RowDefinitions="Auto,8,Auto">
+                <TextBlock Grid.Row="0" Grid.Column="0" Classes="chave" Text="Passo"/>
+                <TextBox   Grid.Row="0" Grid.Column="1" Classes="num" Text="{Binding PassoJogMm}"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Classes="un" Text="mm"/>
+                <TextBlock Grid.Row="0" Grid.Column="3" Classes="equiv" Text="{Binding TextoPassoJog}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Classes="chave" Text="Velocidade"/>
+                <TextBox   Grid.Row="2" Grid.Column="1" Classes="num" Text="{Binding VelocidadeJogMms}"/>
+                <TextBlock Grid.Row="2" Grid.Column="2" Classes="un" Text="mm/s"/>
+                <TextBlock Grid.Row="2" Grid.Column="3" Classes="equiv" Text="{Binding TextoVelocidadeJog}"/>
+              </Grid>
+
+              <UniformGrid Classes="acoes" Columns="2">
+                <Button Content="◀  Recuar" Command="{Binding RecuarCommand}"/>
+                <Button Content="Avançar  ▶" Command="{Binding AvancarCommand}"/>
+              </UniformGrid>
+
+              <Border Classes="divisa" Margin="0,14,0,10"/>
+
+              <TextBlock Classes="secao" Margin="0,0,0,6" Text="IR PARA A POSIÇÃO"/>
+
+              <Grid ColumnDefinitions="110,96,50,*">
+                <TextBlock Grid.Column="0" Classes="chave" Text="Destino"/>
+                <TextBox   Grid.Column="1" Classes="num" Text="{Binding DestinoDigitadoMm}"/>
+                <TextBlock Grid.Column="2" Classes="un" Text="mm"/>
+                <TextBlock Grid.Column="3" Classes="equiv" Text="{Binding TextoDestinoDigitado}"/>
+              </Grid>
+
+              <UniformGrid Classes="acoes" Columns="2">
+                <Button Content="Ir" Command="{Binding IrParaCommand}"/>
+                <Button Content="Voltar ao zero" Command="{Binding Voltar0Command}"/>
+              </UniformGrid>
+
+              <Border Classes="divisa" Margin="0,14,0,4"/>
+
+              <UniformGrid Classes="acoes" Columns="2">
+                <Button Content="Parar" Command="{Binding PararEixoCommand}"/>
+                <Button Content="Desligar o motor" Command="{Binding DesligarMotorCommand}"/>
+              </UniformGrid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="ficha">
+          <StackPanel>
+            <Border Classes="faixa">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="faixa" Text="REPETIR O MOVIMENTO DO ENSAIO"/>
+                <Button Grid.Column="1" Classes="ajuda" Content="?">
+                  <Button.Flyout>
+                    <Flyout>
+                      <TextBlock Classes="ajudaTexto"
+                                 Text="Repete o vaivém que o ensaio faz entre as duas posições de trabalho, na velocidade e com a pausa do ensaio. Serve para conferir o mecanismo sem protetor e sem abrir um ensaio.&#10;&#10;Precisa da origem marcada e das duas posições gravadas, em Ajustes."/>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+            </Border>
+
+            <StackPanel Classes="corpo">
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Entre"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding TextoCicloEntre}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Velocidade"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding TextoCicloVelocidade}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Pausa em cada ponta"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding TextoCicloPausa}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Situação"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding TextoCicloSituacao}"/>
+              </Grid>
+
+              <Grid ColumnDefinitions="170,96,*" Margin="0,8,0,0">
+                <TextBlock Grid.Column="0" Classes="chave" Text="Quantas vezes"/>
+                <TextBox   Grid.Column="1" Classes="num" Text="{Binding CiclosDesejados}"/>
+              </Grid>
+
+              <UniformGrid Classes="acoes" Columns="2">
+                <Button Content="Repetir" IsEnabled="{Binding PodeCiclar}"
+                        Command="{Binding RepetirMovimentoCommand}"/>
+                <Button Content="Parar" Command="{Binding CancelarRotinaCommand}"/>
+              </UniformGrid>
+
+              <Border Classes="divisa" Margin="0,14,0,4"/>
+
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Rotina"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoRotina}"/>
+              </Grid>
+              <Grid Classes="linha" ColumnDefinitions="170,*">
+                <TextBlock Classes="chave" Text="Ciclos"/>
+                <TextBlock Grid.Column="1" Classes="dado" Text="{Binding Estado.TextoCiclos}"/>
+              </Grid>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+
+    </Grid>
+  </ScrollViewer>
+</UserControl>

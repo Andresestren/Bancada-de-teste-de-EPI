@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 670" width="1000" height="670" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="670" fill="#ffffff"/>
+
+  <!-- estado inicial e Ocioso -->
+  <circle cx="500" cy="12" r="7" fill="#111827"/>
+  <path d="M500,19 L500,34" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <rect x="420" y="36" width="160" height="52" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+  <text x="500" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#111827">Ocioso</text>
+
+  <!-- títulos das colunas -->
+  <text x="250" y="128" text-anchor="end" font-size="12" font-weight="700" letter-spacing="1" fill="#5b21b6">REFERENCIAMENTO</text>
+  <text x="750" y="128" text-anchor="end" font-size="12" font-weight="700" letter-spacing="1" fill="#1e40af">CICLAGEM</text>
+
+  <!-- ===== Referenciamento ===== -->
+  <rect x="160" y="170" width="200" height="44" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="260" y="197" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">Acelerando</text>
+  <rect x="160" y="300" width="200" height="44" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="260" y="327" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">Procurando o batente</text>
+  <rect x="160" y="430" width="200" height="44" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="260" y="457" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">Recuando</text>
+
+  <!-- Ocioso -> Acelerando -->
+  <path d="M420,76 L260,76 L260,168" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="270" y="112" font-size="12" font-weight="700" fill="#111827">referenciar</text>
+  <text x="270" y="128" font-size="12" fill="#374151">/ corrente de busca,</text>
+  <text x="270" y="144" font-size="12" fill="#374151">motor parte</text>
+
+  <!-- Acelerando -> Procurando -->
+  <path d="M260,214 L260,298" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="270" y="244" font-size="12" font-weight="700" fill="#111827">autoescala estável</text>
+  <text x="270" y="260" font-size="12" fill="#374151">/ mede a carga livre,</text>
+  <text x="270" y="276" font-size="12" fill="#374151">arma o StallGuard</text>
+
+  <!-- Procurando -> Recuando -->
+  <path d="M260,344 L260,428" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="270" y="382" font-size="12" font-weight="700" fill="#111827">DIAG ativo</text>
+  <text x="270" y="398" font-size="12" fill="#374151">/ para e recua 400 passos</text>
+
+  <!-- retornos do referenciamento (barramento à esquerda) -->
+  <path d="M160,192 L40,192" stroke="#6b7280" stroke-width="2" fill="none"/>
+  <path d="M160,322 L40,322" stroke="#6b7280" stroke-width="2" fill="none"/>
+  <path d="M160,452 L40,452 L40,50 L418,50" stroke="#6b7280" stroke-width="2" fill="none" marker-end="url(#g)"/>
+  <text x="48" y="156" font-size="12" font-weight="700" fill="#111827">eixo não girou</text>
+  <text x="48" y="171" font-size="12" font-weight="700" fill="#111827">ou limiar alto</text>
+  <text x="48" y="186" font-size="12" fill="#374151">/ aborta</text>
+  <text x="48" y="300" font-size="12" font-weight="700" fill="#111827">30 s sem batente</text>
+  <text x="48" y="315" font-size="12" fill="#374151">/ aborta</text>
+  <text x="48" y="430" font-size="12" font-weight="700" fill="#111827">recuo concluído</text>
+  <text x="48" y="445" font-size="12" fill="#374151">/ marca o zero</text>
+
+  <!-- ===== Ciclagem ===== -->
+  <rect x="660" y="170" width="200" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="760" y="197" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">Indo até A</text>
+  <rect x="660" y="300" width="200" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="760" y="327" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">Pausa em A</text>
+  <rect x="660" y="430" width="200" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="760" y="457" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">Indo até B</text>
+  <rect x="660" y="560" width="200" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="760" y="587" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">Pausa em B</text>
+
+  <!-- Ocioso -> Indo até A -->
+  <path d="M580,76 L760,76 L760,168" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="770" y="112" font-size="12" font-weight="700" fill="#111827">ciclar</text>
+  <text x="770" y="128" font-size="12" fill="#374151">/ move até A</text>
+
+  <path d="M760,214 L760,298" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="770" y="252" font-size="12" font-weight="700" fill="#111827">chegou em A</text>
+  <text x="770" y="268" font-size="12" fill="#374151">/ solta o motor</text>
+
+  <path d="M760,344 L760,428" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="770" y="382" font-size="12" font-weight="700" fill="#111827">fim da pausa</text>
+  <text x="770" y="398" font-size="12" fill="#374151">/ move até B</text>
+
+  <path d="M760,474 L760,558" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="770" y="512" font-size="12" font-weight="700" fill="#111827">chegou em B</text>
+  <text x="770" y="528" font-size="12" fill="#374151">/ solta o motor</text>
+
+  <!-- Pausa em B -> Indo até A (laço) -->
+  <path d="M660,582 L600,582 L600,192 L658,192" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="592" y="520" text-anchor="end" font-size="12" font-weight="700" fill="#111827">fim da pausa</text>
+  <text x="592" y="536" text-anchor="end" font-size="12" font-weight="700" fill="#111827">[faltam ciclos]</text>
+  <text x="592" y="552" text-anchor="end" font-size="12" fill="#374151">/ move até A</text>
+
+  <!-- Pausa em B -> Ocioso (barramento à direita) -->
+  <path d="M860,582 L950,582 L950,50 L582,50" stroke="#6b7280" stroke-width="2" fill="none" marker-end="url(#g)"/>
+  <text x="766" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">fim da pausa [ciclos completos]</text>
+
+  <!-- nota -->
+  <rect x="30" y="612" width="940" height="46" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="46" y="632" font-size="12" fill="#374151">Notação nas setas: <tspan font-weight="700" fill="#111827">evento [condição]</tspan> / ação. Os eventos <tspan font-weight="700" fill="#111827">referenciar</tspan> e <tspan font-weight="700" fill="#111827">ciclar</tspan> são comandos do computador.</text>
+  <text x="46" y="649" font-size="12" fill="#374151">Em qualquer estado, o comando <tspan font-weight="700" fill="#111827">cancelar</tspan> volta a Ocioso. Toda volta a Ocioso envia ao computador {"ack":"rotina"} com o resultado.</text>
+</svg>

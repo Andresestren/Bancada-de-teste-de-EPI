@@ -1,0 +1,47 @@
+# Configuracao do ESP-IDF para a bancada DEFA.
+#
+# Cada valor abaixo foi escolhido para esta placa. Mudar qualquer um deles muda
+# o comportamento dela, mesmo com o mesmo codigo.
+
+# --- Chip e memoria -----------------------------------------------------------
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# --- Processador e FreeRTOS -----------------------------------------------------
+# 240 MHz, o maximo do chip. O padrao do ESP-IDF e 160 MHz.
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# 1000 tiques por segundo. O padrao do ESP-IDF e 100, e com ele
+# pdMS_TO_TICKS(5) daria ZERO: a tarefa do eixo abortaria e a de forca
+# deixaria de dormir.
+CONFIG_FREERTOS_HZ=1000
+# Tarefa principal no nucleo 1, com 8 KB de pilha. As interrupcoes dos drivers
+# que o app_main() inicia (USB, I2C, temporizador do eixo) ficam nesse nucleo,
+# junto das tarefas que dependem de tempo.
+CONFIG_ESP_MAIN_TASK_AFFINITY_CPU1=y
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+
+# --- Compilacao -----------------------------------------------------------------
+# Otimizacao por tamanho (-Os).
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# --- Vigias (watchdogs) ---------------------------------------------------------
+# Tarefa travada por 5 s reinicia a placa; vigia so o nucleo 0 ocioso.
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_INIT=y
+CONFIG_ESP_TASK_WDT_PANIC=y
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=5
+CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=y
+# CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1 is not set
+
+# --- Console --------------------------------------------------------------------
+# Mensagens do sistema pela USB nativa, a mesma porta do programa do PC. A
+# UART0 fica so para o TMC2209: nada do sistema escreve nela.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# So erros. Linhas que nao sao JSON o programa do PC descarta.
+CONFIG_LOG_DEFAULT_LEVEL_ERROR=y
+# Bootloader calado, para nao misturar texto com o JSON na USB.
+CONFIG_BOOTLOADER_LOG_LEVEL_NONE=y

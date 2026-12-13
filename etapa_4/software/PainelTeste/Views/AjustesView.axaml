@@ -1,0 +1,502 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PainelTeste.ViewModels"
+             x:Class="PainelTeste.Views.AjustesView"
+             x:DataType="vm:AjustesViewModel">
+
+  <!--
+    Ajustes: o que se configura, e só isso.
+
+    A divisão com a tela de bancada é por natureza, não por assunto. Aqui mora o
+    que se ajusta e fica gravado; lá mora o que se observa e o que se testa.
+
+    Três colunas iguais, uma por assunto: medição, eixo, motor. Antes eram duas
+    com teto de largura, e numa tela larga um terço ficava vazio enquanto os
+    campos se apertavam.
+
+    Um ajuste por linha, sempre na mesma ordem de colunas: nome, campo,
+    unidade, Aplicar, e o valor que a placa tem gravado. É a ficha da
+    identificação do ensaio, com duas colunas a mais. Quando o campo difere da
+    placa, o valor da placa fica em desvio — no lugar das frases "a tela difere
+    do que a placa tem gravado" e "na placa: não definidas", que não diziam
+    qual dos campos era.
+
+    As colunas de campo, unidade, botão e valor têm largura fixa em todas as
+    linhas, para os campos ficarem alinhados de cima a baixo; o nome fica com o
+    resto e quebra linha se faltar. O desenho é para 1920 de largura. Rolar de
+    lado foi descartado: com rolagem horizontal a grade é medida com largura
+    infinita, as estrelas passam a medir o conteúdo, e um caminho de pasta
+    comprido alargaria a coluna inteira enquanto se digita.
+
+    O texto que explica vive atrás do "?" de cada ficha.
+  -->
+
+  <Grid RowDefinitions="*,Auto">
+
+    <!-- O recuo vai na margem da grade, não no Padding do ScrollViewer: ali
+         ele desloca o conteúdo sem encolher a área, e o que passa da borda
+         direita é cortado em vez de rolar. -->
+    <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
+      <Grid Margin="20,16" ColumnDefinitions="*,18,*,18,*">
+
+        <!-- ===================== Medição ===================== -->
+        <StackPanel Grid.Column="0" Spacing="14">
+
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="CÉLULA DE CARGA"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADA NA PLACA"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="Calibra a célula de carga com um peso padrão.&#10;&#10;Com a bancada descarregada, Tarar zera a leitura. Depois apoie o peso padrão, digite a massa dele e Calibrar fecha a escala. Apagar volta a célula ao estado sem calibração.&#10;&#10;A calibração fica na placa e sobrevive a regravar o firmware."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Situação"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Text="{Binding Estado.TextoCalibracao}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Escala"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Text="{Binding Estado.EscalaTexto}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,4,0,0">
+                  <TextBlock Classes="chave" Text="Massa de referência"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.MassaReferencia}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="g"/>
+                </Grid>
+
+                <UniformGrid Classes="acoes" Columns="3">
+                  <Button MinWidth="120" Content="Tarar" Command="{Binding TararCommand}"/>
+                  <Button MinWidth="120" Content="Calibrar" Command="{Binding CalibrarCommand}"/>
+                  <Button MinWidth="120" Content="Apagar" Command="{Binding LimparCalibracaoCommand}"/>
+                </UniformGrid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- A coluna da direita é a norma. Campo fora dela pinta o valor da
+               norma ao lado: o desvio aparece na linha que saiu, e não num
+               quadro que só dizia "fora do procedimento". -->
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="PARÂMETROS DO ENSAIO"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADOS NO PC"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="O procedimento do ensaio: quantas medições cada amostra tem, quanto tempo o protetor fica apoiado antes de a força ser lida, quantas amostras o ensaio inteiro tem, e quanto o eixo espera parado em cada extremo do vaivém.&#10;&#10;A EN 13819-1 pede 12 medições, leitura em 120 ± 5 s e 5 amostras. Sair disso não impede o ensaio, mas fica anotado em cada linha do arquivo."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid ColumnDefinitions="*,100,44,84,100" Margin="0,0,0,4">
+                  <TextBlock Grid.Column="1" Classes="secao" Text="NA TELA"/>
+                  <TextBlock Grid.Column="4" Classes="secao" Margin="6,0,0,0" Text="NORMA"/>
+                </Grid>
+
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Medições por amostra"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.MedicoesPorAmostra}"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding Parametros.MedicoesForaDaNorma}" Text="12"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Leitura após a liberação"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.TempoLeituraS}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="s"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding Parametros.LeituraForaDaNorma}" Text="120 ± 5"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Amostras por ensaio"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.TotalAmostras}"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding Parametros.AmostrasForaDaNorma}" Text="5"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Pausa em cada ponta do vaivém"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.PausaCicloMs}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="ms"/>
+                  <TextBlock Grid.Column="4" Classes="dado" Text="—"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!--
+            Modo de teste.
+
+            A linha das travas fica em desvio enquanto o modo está ligado,
+            porque é o que ele é: um interruptor que invalida medições. Quem
+            está depurando precisa dele; quem está ensaiando não pode ligá-lo
+            sem ver o que está fazendo.
+          -->
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="MODO DE TESTE"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADO NO PC"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="Desliga as travas que impedem o ensaio de começar: célula sem calibração, temperatura e umidade fora da faixa, e os campos de identificação em branco.&#10;&#10;Continuam valendo as travas que protegem o equipamento: eixo referenciado e posições de trabalho gravadas. Sem origem, mandar o eixo para uma posição absoluta é apostar para que lado ele anda.&#10;&#10;Tudo que for medido assim sai marcado na coluna travas_desligadas do arquivo."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <CheckBox Content="Prosseguir sem as travas" Margin="0,0,0,6"
+                          IsChecked="{Binding Parametros.SemTravas}"/>
+
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Travas"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Classes.desvio="{Binding Parametros.SemTravas}"
+                             Text="{Binding Parametros.TextoTravas}"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="SAÍDA DOS DADOS"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADA NO PC"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="Em que pasta os ensaios são salvos. Cada medição vira uma linha com amostra, instante, força e ambiente, separada por ponto e vírgula e com vírgula decimal — abre no Excel em português com duplo clique.&#10;&#10;Se a pasta não existir na hora de salvar, o programa grava ao lado do executável e avisa."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid ColumnDefinitions="Auto,12,*,8,Auto" MinHeight="36">
+                  <TextBlock Grid.Column="0" Classes="chave" Text="Pasta dos ensaios"/>
+                  <TextBox Grid.Column="2" Classes="caminho" VerticalAlignment="Center"
+                           Text="{Binding Parametros.PastaSaida}"/>
+                  <Button Grid.Column="4" Classes="compacto" MinWidth="84" Content="Escolher"
+                          Command="{Binding EscolherPastaCommand}"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+
+        <!-- ===================== Eixo ===================== -->
+        <StackPanel Grid.Column="2" Spacing="14">
+
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="REFERENCIAMENTO"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADO NA PLACA"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="Autorreferenciamento manda o motor procurar o fim de curso no batente do corpo do motor, com corrente reduzida, afastar-se um pouco e marcar a origem ali. É o mesmo que o ensaio faz sozinho quando começa sem origem.&#10;&#10;Referenciamento manual marca a origem onde o eixo está agora, sem procurar nada. O outro botão inverte o sentido de avanço, e só deve ser usado se o eixo andar ao contrário.&#10;&#10;Os dois apagam as posições de trabalho gravadas, que eram contadas da origem anterior."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Origem"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Classes.desvio="{Binding Estado.ReferenciaSuspeita}"
+                             Text="{Binding Estado.TextoOrigem}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Posição atual"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Text="{Binding Estado.TextoPosicaoMm}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Sentido de avanço"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Text="{Binding Estado.TextoSentido}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Rotina"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Text="{Binding Estado.TextoRotina}"/>
+                </Grid>
+
+                <UniformGrid Classes="acoes" Columns="2">
+                  <Button Content="Autorreferenciamento"
+                          IsEnabled="{Binding !Estado.RotinaAtiva}"
+                          Command="{Binding ReferenciarCommand}"/>
+                  <Button Content="Cancelar" Command="{Binding CancelarRotinaCommand}"/>
+                </UniformGrid>
+
+                <Border Classes="divisa" Margin="0,14,0,4"/>
+
+                <UniformGrid Classes="acoes" Columns="2">
+                  <Button Content="Referenciamento manual" Command="{Binding DefinirZeroCommand}"/>
+                  <Button Content="{Binding Estado.TextoBotaoSentido}"
+                          Command="{Binding AlternarSentidoCommand}"/>
+                </UniformGrid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="POSIÇÕES DE TRABALHO"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADAS NA PLACA"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="Os dois pontos do vaivém do ensaio, em milímetros contados da origem — o fim de curso, onde a castanha bate no motor.&#10;&#10;Afastada é onde o protetor fica longe do prato de medição; medição é onde ele fica solto sobre o prato. A de medição é também o limite de curso: além dela o eixo iria contra a célula.&#10;&#10;O valor da placa fica em desvio enquanto difere do que está na tela. Gravar na placa manda os dois de uma vez."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid ColumnDefinitions="*,100,44,84,100" Margin="0,0,0,4">
+                  <TextBlock Grid.Column="1" Classes="secao" Text="NA TELA"/>
+                  <TextBlock Grid.Column="4" Classes="secao" Margin="6,0,0,0" Text="NA PLACA"/>
+                </Grid>
+
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Afastada · longe do prato"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding AfastadaDigitadaMm}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="mm"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding AfastadaPendente}"
+                             Text="{Binding Estado.TextoAfastada}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Medição · solto no prato"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding MedicaoDigitadaMm}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="mm"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding MedicaoPendente}"
+                             Text="{Binding Estado.TextoMedicao}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Curso do ciclo"/>
+                  <TextBlock Grid.Column="1" Grid.ColumnSpan="4" Classes="dado"
+                             Classes.desvio="{Binding !PosicoesCoerentes}"
+                             Text="{Binding TextoCursoCiclo}"/>
+                </Grid>
+
+                <UniformGrid Classes="acoes" Columns="2">
+                  <Button Content="Gravar na placa" Command="{Binding GravarPosicoesCommand}"/>
+                  <Button Content="Esquecer" Command="{Binding LimparPosicoesCommand}"/>
+                </UniformGrid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+
+        <!-- ===================== Motor ===================== -->
+        <StackPanel Grid.Column="4" Spacing="14">
+
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="CORRENTES DO MOTOR"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADAS NA PLACA"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="A corrente de ensaio é a das bobinas durante o ensaio. Abaixo de 250 mA o motor escorrega sem vencer o protetor.&#10;&#10;A corrente de fim de curso é a da busca do batente. Mais baixa encosta com menos força e deixa o StallGuard mais sensível. Mexer nela muda a carga de repouso, e o limiar precisa ser remedido.&#10;&#10;A placa limita ao que o driver aguenta e devolve o valor que adotou."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid ColumnDefinitions="*,100,44,84,100" Margin="0,0,0,4">
+                  <TextBlock Grid.Column="1" Classes="secao" Text="NA TELA"/>
+                  <TextBlock Grid.Column="4" Classes="secao" Margin="6,0,0,0" Text="NA PLACA"/>
+                </Grid>
+
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Corrente de ensaio"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding CorrenteOperacaoDesejada}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="mA"/>
+                  <Button Grid.Column="3" Classes="compacto" MinWidth="76" Content="Aplicar"
+                          Command="{Binding AplicarCorrenteOperacaoCommand}"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding CorrenteOperacaoPendente}"
+                             Text="{Binding Estado.CorrenteAplicada, StringFormat='{}{0} mA'}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Corrente de fim de curso"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding CorrenteReferenciaDesejada}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="mA"/>
+                  <Button Grid.Column="3" Classes="compacto" MinWidth="76" Content="Aplicar"
+                          Command="{Binding AplicarCorrenteReferenciaCommand}"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding CorrenteReferenciaPendente}"
+                             Text="{Binding Estado.CorrenteReferencia, StringFormat='{}{0} mA'}"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Em mm/s, para combinar com as posições. A coluna da direita é o
+               que a placa recebe, em passos por segundo. -->
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="VELOCIDADES"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADAS NO PC"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="A velocidade do vaivém durante o ensaio, e a da busca do fim de curso.&#10;&#10;O mecanismo não passa de 2,5 mm/s. A carga do StallGuard depende da velocidade, então mexer na de fim de curso obriga a remedir o limiar.&#10;&#10;Valem depois de Gravar ajustes do PC, no rodapé."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid ColumnDefinitions="*,100,44,84,100" Margin="0,0,0,4">
+                  <TextBlock Grid.Column="1" Classes="secao" Text="NA TELA"/>
+                  <TextBlock Grid.Column="4" Classes="secao" Margin="6,0,0,0" Text="PASSOS/S"/>
+                </Grid>
+
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Ensaio"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.VelocidadeEnsaioMms}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="mm/s"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Text="{Binding Parametros.VelocidadeEnsaioSps, StringFormat='{}{0:N0}'}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Busca do fim de curso"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding Parametros.VelocidadeReferenciaMms}"/>
+                  <TextBlock Grid.Column="2" Classes="un" Text="mm/s"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Text="{Binding Parametros.VelocidadeReferenciaSps, StringFormat='{}{0:N0}'}"/>
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- O limiar e as três contas que dependem dele. A coluna da tela já
+               faz a conta com o número digitado, antes de aplicar. -->
+          <Border Classes="ficha">
+            <StackPanel>
+              <Border Classes="faixa">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <TextBlock Classes="faixa" Text="LIMIAR DO FIM DE CURSO"/>
+                  <TextBlock Grid.Column="1" Classes="destino" Text="GRAVADO NA PLACA"/>
+                  <Button Grid.Column="2" Classes="ajuda" Content="?">
+                    <Button.Flyout>
+                      <Flyout>
+                        <TextBlock Classes="ajudaTexto"
+                                   Text="Quanto esforço conta como batente. O chip mede a carga do motor e acusa batente quando ela cai abaixo do DOBRO deste número.&#10;&#10;Alto demais e ele acusa batente com o eixo girando solto, marcando a origem em lugar errado — a folga fica negativa e a linha, em desvio. Baixo demais e nunca acusa.&#10;&#10;A carga de repouso é medida pela placa a cada referenciamento. Sugerir pela carga põe o disparo em 80 % dela e aplica."/>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+              </Border>
+
+              <StackPanel Classes="corpo">
+                <Grid ColumnDefinitions="*,100,44,84,100" Margin="0,0,0,4">
+                  <TextBlock Grid.Column="1" Classes="secao" Text="NA TELA"/>
+                  <TextBlock Grid.Column="4" Classes="secao" Margin="6,0,0,0" Text="NA PLACA"/>
+                </Grid>
+
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Limiar"/>
+                  <TextBox Grid.Column="1" Classes="num" Text="{Binding LimiarDesejado}"/>
+                  <Button Grid.Column="3" Classes="compacto" MinWidth="76" Content="Aplicar"
+                          Command="{Binding AplicarLimiarCommand}"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding LimiarPendente}"
+                             Text="{Binding Estado.CargaLimiar}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100" Margin="0,6,0,0">
+                  <TextBlock Classes="chave" Text="Dispara abaixo de"/>
+                  <TextBlock Grid.Column="1" Classes="dado" Text="{Binding DisparoDesejado}"/>
+                  <TextBlock Grid.Column="4" Classes="dado" Text="{Binding Estado.DisparoPlaca}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Carga de repouso"/>
+                  <TextBlock Grid.Column="4" Classes="dado" Text="{Binding Estado.TextoCargaRepouso}"/>
+                </Grid>
+                <Grid Classes="linha" ColumnDefinitions="*,100,44,84,100">
+                  <TextBlock Classes="chave" Text="Folga até o disparo"/>
+                  <TextBlock Grid.Column="1" Classes="dado"
+                             Classes.desvio="{Binding FolgaDesejadaImpossivel}"
+                             Text="{Binding TextoFolgaDesejada}"/>
+                  <TextBlock Grid.Column="4" Classes="dado"
+                             Classes.desvio="{Binding Estado.LimiarImpossivel}"
+                             Text="{Binding Estado.TextoFolga}"/>
+                </Grid>
+
+                <UniformGrid Classes="acoes" Columns="1">
+                  <Button Content="Sugerir pela carga" Command="{Binding SugerirLimiarCommand}"/>
+                </UniformGrid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+
+      </Grid>
+    </ScrollViewer>
+
+    <!-- ===================== Ações ===================== -->
+    <Border Grid.Row="1" Classes="barra" Padding="20,10"
+            BorderBrush="{StaticResource BordaForte}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,Auto,*">
+        <Button Grid.Column="0" Classes="principal" Content="Gravar ajustes do PC"
+                Command="{Binding GravarAjustesCommand}"/>
+        <Button Grid.Column="1" Classes="secundaria" Margin="10,0,0,0" Content="Descartar"
+                Command="{Binding DescartarAjustesCommand}"/>
+        <TextBlock Grid.Column="2" Classes="nota" VerticalAlignment="Center"
+                   Margin="16,0,0,0" Text="{Binding TextoGravacao}"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>

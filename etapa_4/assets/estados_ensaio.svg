@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 680" width="1000" height="680" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="680" fill="#ffffff"/>
+
+  <!-- estado inicial -->
+  <circle cx="470" cy="12" r="7" fill="#111827"/>
+  <path d="M470,19 L470,38" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+
+  <!-- estados da coluna central -->
+  <rect x="365" y="40" width="210" height="44" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+  <text x="470" y="67" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">Identificação</text>
+
+  <path d="M470,136 L484,150 L470,164 L456,150 z" fill="#ffffff" stroke="#374151" stroke-width="2"/>
+
+  <rect x="365" y="250" width="210" height="44" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="470" y="277" text-anchor="middle" font-size="15" font-weight="700" fill="#1e40af">Preparo do protetor</text>
+
+  <rect x="365" y="350" width="210" height="44" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="470" y="368" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">Medindo</text>
+  <text x="470" y="385" text-anchor="middle" font-size="11" fill="#065f46">ciclo da Figura 5, repetido</text>
+
+  <rect x="365" y="450" width="210" height="44" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+  <text x="470" y="477" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">Fim da amostra</text>
+
+  <rect x="365" y="550" width="210" height="44" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+  <text x="470" y="577" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">Fim do ensaio</text>
+
+  <!-- Preparando a bancada (à esquerda da decisão) -->
+  <rect x="90" y="128" width="200" height="44" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="190" y="155" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">Preparando a bancada</text>
+
+  <!-- Identificação -> decisão -->
+  <path d="M470,84 L470,134" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="482" y="114" font-size="12" font-weight="700" fill="#111827">Iniciar ou Continuar</text>
+
+  <!-- decisão -> Preparando -->
+  <path d="M456,150 L292,150" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="374" y="141" text-anchor="middle" font-size="12" font-weight="700" fill="#111827">[eixo sem origem]</text>
+  <text x="374" y="167" text-anchor="middle" font-size="12" fill="#374151">/ referenciar</text>
+
+  <!-- decisão -> Preparo -->
+  <path d="M470,164 L470,248" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="482" y="200" font-size="12" font-weight="700" fill="#111827">[eixo com origem]</text>
+  <text x="482" y="216" font-size="12" fill="#374151">/ leva o eixo ao prato</text>
+
+  <!-- Preparando -> Preparo -->
+  <path d="M190,172 L190,258 L363,258" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="200" y="206" font-size="12" font-weight="700" fill="#111827">origem marcada</text>
+  <text x="200" y="222" font-size="12" fill="#374151">/ leva o eixo ao prato</text>
+
+  <!-- Preparo -> Medindo -> Fim da amostra -> Fim do ensaio -->
+  <path d="M470,294 L470,348" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="482" y="326" font-size="12" font-weight="700" fill="#111827">Posicionado, medir</text>
+
+  <path d="M470,394 L470,448" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="482" y="420" font-size="12" font-weight="700" fill="#111827">última medição registrada</text>
+  <text x="482" y="436" font-size="12" fill="#374151">/ calcula média e desvio</text>
+
+  <path d="M470,494 L470,548" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="482" y="526" font-size="12" font-weight="700" fill="#111827">Fechar ensaio [última amostra]</text>
+
+  <!-- Fim do ensaio: salvar (laço) -->
+  <path d="M575,560 C650,548 650,596 577,584" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="656" y="570" font-size="12" font-weight="700" fill="#111827">Salvar o ensaio</text>
+  <text x="656" y="586" font-size="12" fill="#374151">/ grava o arquivo CSV</text>
+
+  <!-- retornos à decisão (direita) -->
+  <path d="M575,372 L760,372" stroke="#374151" stroke-width="2" fill="none"/>
+  <path d="M575,472 L760,472 L760,150 L486,150" stroke="#374151" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="592" y="345" font-size="12" font-weight="700" fill="#111827">Cancelar a amostra</text>
+  <text x="592" y="361" font-size="12" fill="#374151">/ descarta a amostra</text>
+  <text x="592" y="491" font-size="12" font-weight="700" fill="#111827">Trocar protetor e seguir</text>
+  <text x="592" y="506" font-size="12" font-weight="700" fill="#111827">[faltam amostras]</text>
+
+  <!-- retornos à Identificação (esquerda) -->
+  <path d="M190,128 L190,62" stroke="#6b7280" stroke-width="2" fill="none"/>
+  <path d="M365,284 L40,284" stroke="#6b7280" stroke-width="2" fill="none"/>
+  <path d="M365,384 L40,384" stroke="#6b7280" stroke-width="2" fill="none"/>
+  <path d="M365,484 L40,484" stroke="#6b7280" stroke-width="2" fill="none"/>
+  <path d="M365,584 L40,584 L40,62 L363,62" stroke="#6b7280" stroke-width="2" fill="none" marker-end="url(#g)"/>
+  <text x="200" y="96" font-size="12" font-weight="700" fill="#111827">Cancelar ou</text>
+  <text x="200" y="111" font-size="12" font-weight="700" fill="#111827">45 s sem origem</text>
+  <text x="52" y="278" font-size="12" font-weight="700" fill="#111827">Voltar</text>
+  <text x="52" y="363" font-size="12" font-weight="700" fill="#111827">falha na bancada</text>
+  <text x="52" y="378" font-size="12" fill="#374151">/ interrompe a amostra</text>
+  <text x="52" y="463" font-size="12" font-weight="700" fill="#111827">Continuar outro dia</text>
+  <text x="52" y="478" font-size="12" fill="#374151">/ grava o ensaio em aberto</text>
+  <text x="52" y="578" font-size="12" font-weight="700" fill="#111827">Novo ensaio</text>
+
+  <!-- nota -->
+  <rect x="30" y="618" width="940" height="48" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="46" y="638" font-size="12" fill="#374151">Notação nas setas: <tspan font-weight="700" fill="#111827">evento [condição]</tspan> / ação. Eventos com inicial maiúscula são botões da tela de Operação; os demais</text>
+  <text x="46" y="655" font-size="12" fill="#374151">vêm da telemetria ou de um prazo. O losango é uma decisão: a origem só é procurada quando a placa não a tem.</text>
+</svg>

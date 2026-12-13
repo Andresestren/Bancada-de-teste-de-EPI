@@ -1,0 +1,518 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Identidade visual conforme ANSI/ISA-101.01-2015.
+
+    A regra que organiza tudo aqui: o normal é cinza, e cor significa desvio.
+    Uma bomba em funcionamento não fica verde — ficar verde o tempo todo faz a
+    cor deixar de significar algo, e quando o desvio aparece ninguém vê. Por
+    isso existe exatamente um par de cores no arquivo inteiro, o âmbar do
+    aviso, e todo o resto é cinza em oito tons.
+
+    Os tons claros carregam informação; os escuros são moldura. Nada de
+    gradiente, sombra, canto arredondado ou relevo: a norma trata decoração
+    como ruído que compete com o dado.
+  -->
+
+  <Styles.Resources>
+
+    <!-- Fundos, do mais recuado ao mais próximo -->
+    <SolidColorBrush x:Key="FundoApp"    Color="#8E8E8E"/>
+    <SolidColorBrush x:Key="FundoBarra"  Color="#6E6E6E"/>
+    <SolidColorBrush x:Key="FundoPainel" Color="#A8A8A8"/>
+    <SolidColorBrush x:Key="FundoLateral" Color="#9E9E9E"/>
+    <SolidColorBrush x:Key="FundoBotao"  Color="#BDBDBD"/>
+    <SolidColorBrush x:Key="FundoCampo"  Color="#C4C4C4"/>
+
+    <!-- Tinta, do mais forte ao mais apagado -->
+    <SolidColorBrush x:Key="Tinta"     Color="#141414"/>
+    <SolidColorBrush x:Key="TintaSec"  Color="#262626"/>
+    <SolidColorBrush x:Key="TintaTerc" Color="#3C3C3C"/>
+
+    <!-- Linhas -->
+    <SolidColorBrush x:Key="Borda"      Color="#5F5F5F"/>
+    <SolidColorBrush x:Key="BordaForte" Color="#4A4A4A"/>
+    <SolidColorBrush x:Key="BordaViva"  Color="#3C3C3C"/>
+    <SolidColorBrush x:Key="Divisa"     Color="#7A7A7A"/>
+
+    <!-- Medidores: trilha, faixa aceitável e preenchimento -->
+    <SolidColorBrush x:Key="Trilha"      Color="#7A7A7A"/>
+    <SolidColorBrush x:Key="FaixaNormal" Color="#9E9E9E"/>
+    <SolidColorBrush x:Key="Preenche"    Color="#4A4A4A"/>
+
+    <!--
+      O único par colorido do programa. Só aparece quando há desvio, e some
+      quando a condição se resolve.
+    -->
+    <SolidColorBrush x:Key="DesvioFundo" Color="#E0A500"/>
+    <SolidColorBrush x:Key="DesvioTinta" Color="#241A00"/>
+
+    <!--
+      Fonte monoespaçada para toda leitura numérica: com largura variável os
+      dígitos dançam horizontalmente a cada atualização, e a 5 atualizações por
+      segundo isso cansa de olhar.
+    -->
+    <FontFamily x:Key="FonteMono">Cascadia Mono, Consolas, Menlo, monospace</FontFamily>
+
+  </Styles.Resources>
+
+  <!-- ===================== Texto ===================== -->
+
+  <!-- Rótulo de campo. Em caixa alta no próprio texto, porque o Avalonia 11
+       não oferece espaçamento entre letras e caixa alta sem ele fica apertada
+       em tamanho pequeno. -->
+  <Style Selector="TextBlock.rot">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaSec}"/>
+  </Style>
+
+  <Style Selector="TextBlock.nota">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaSec}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="LineHeight" Value="16"/>
+  </Style>
+
+  <!-- ===================== Ajuda sob demanda ===================== -->
+
+  <!--
+    O "?" no canto do painel.
+
+    A explicação de um ajuste é lida uma vez na vida e relida uma vez por ano;
+    o valor é lido todo dia. Deixar as duas coisas com o mesmo peso na tela
+    gastava altura com texto parado e empurrava o controle para fora da vista.
+    Aqui a explicação sai do corpo do painel e fica a um clique.
+
+    O que vai para dentro do "?" é medida de bancada, não enfeite: o piso de
+    corrente, o teto de velocidade, a razão de o disparo ser o dobro do limiar.
+    Esconder não é apagar.
+  -->
+  <Style Selector="Button.ajuda">
+    <Setter Property="Width" Value="22"/>
+    <Setter Property="Height" Value="22"/>
+    <Setter Property="MinHeight" Value="22"/>
+    <Setter Property="MinWidth" Value="22"/>
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Background" Value="{StaticResource FundoLateral}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+  </Style>
+
+  <Style Selector="FlyoutPresenter">
+    <Setter Property="Background" Value="{StaticResource FundoPainel}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Padding" Value="14,12"/>
+  </Style>
+
+  <Style Selector="TextBlock.ajudaTexto">
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="LineHeight" Value="17"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="MaxWidth" Value="300"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <Style Selector="TextBlock.val">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <!-- Leitura grande, do tipo que se lê a dois metros da bancada -->
+  <Style Selector="TextBlock.leitura">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="FontSize" Value="24"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <Style Selector="TextBlock.destaque">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="FontSize" Value="46"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <Style Selector="TextBlock.unidade">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaTerc}"/>
+  </Style>
+
+  <Style Selector="TextBlock.titulo">
+    <Setter Property="FontSize" Value="20"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <Style Selector="TextBlock.instrucao">
+    <Setter Property="FontSize" Value="30"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+    <Setter Property="LineHeight" Value="38"/>
+  </Style>
+
+  <!-- ===================== Superfícies ===================== -->
+
+  <Style Selector="Border.painel">
+    <Setter Property="Background" Value="{StaticResource FundoPainel}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Padding" Value="14,12"/>
+  </Style>
+
+  <Style Selector="Border.barra">
+    <Setter Property="Background" Value="{StaticResource FundoBarra}"/>
+  </Style>
+
+  <!-- ===================== Controles ===================== -->
+
+  <!--
+    O botão não tem canto arredondado nem destaque de cor. A altura mínima de
+    44 px é a do dedo: a bancada tem tela sensível ao toque e o operador opera
+    de luva.
+  -->
+  <Style Selector="Button">
+    <Setter Property="Background" Value="{StaticResource FundoBotao}"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaViva}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="MinHeight" Value="38"/>
+    <Setter Property="Padding" Value="16,9"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FontWeight" Value="Medium"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+  </Style>
+
+  <Style Selector="Button:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="#CBCBCB"/>
+    <Setter Property="TextBlock.Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <Style Selector="Button:pressed /template/ ContentPresenter">
+    <Setter Property="Background" Value="#9E9E9E"/>
+    <Setter Property="TextBlock.Foreground" Value="{StaticResource Tinta}"/>
+  </Style>
+
+  <Style Selector="Button:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="#9E9E9E"/>
+    <Setter Property="TextBlock.Foreground" Value="#6E6E6E"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+  </Style>
+
+  <!-- Ação principal do rodapé: distinguida por peso e tamanho, não por cor -->
+  <Style Selector="Button.principal">
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="Padding" Value="26,13"/>
+    <Setter Property="FontSize" Value="15"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style Selector="Button.secundaria">
+    <Setter Property="Background" Value="{StaticResource FundoLateral}"/>
+    <Setter Property="MinHeight" Value="44"/>
+    <Setter Property="Padding" Value="20,13"/>
+    <Setter Property="FontSize" Value="14"/>
+  </Style>
+
+  <!--
+    Botão de painel denso.
+
+    Os 44 px de altura valem para a ação que o operador toca de luva durante o
+    ensaio. Nas telas de diagnóstico e de ajuste o que existe sao dezenas de
+    comandos auxiliares, usados com mouse e fora da operacao — ali a altura de
+    dedo so gasta a vertical que falta.
+  -->
+  <Style Selector="Button.compacto">
+    <Setter Property="MinHeight" Value="28"/>
+    <Setter Property="Padding" Value="11,5"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+
+  <!-- Navegação entre as três telas, no cabeçalho -->
+  <Style Selector="Button.nav">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+    <Setter Property="MinHeight" Value="32"/>
+    <Setter Property="Padding" Value="14,6"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+
+  <Style Selector="Button.nav.atual">
+    <Setter Property="Background" Value="{StaticResource FundoBotao}"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <Style Selector="TextBox">
+    <Setter Property="Background" Value="{StaticResource FundoCampo}"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="SelectionBrush" Value="#6E6E6E"/>
+  </Style>
+
+  <Style Selector="TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{StaticResource FundoCampo}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+  </Style>
+
+  <Style Selector="TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#CBCBCB"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaViva}"/>
+  </Style>
+
+  <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="#CFCFCF"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Tinta}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+
+  <Style Selector="TextBox.mono">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+  </Style>
+
+  <!--
+    Campo com sugestões.
+
+    A caixa de texto de dentro dele recebe cor, borda, fonte e recuo do
+    próprio AutoCompleteBox, por ligação de molde — e ligação de molde vence
+    estilo. Por isso o visual vai aqui, no controle de fora, e não só no
+    estilo de TextBox, que sozinho deixaria este campo com a cara do tema
+    padrão no meio dos outros.
+  -->
+  <Style Selector="AutoCompleteBox">
+    <Setter Property="Background" Value="{StaticResource FundoCampo}"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="Padding" Value="10,7"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="MaxDropDownHeight" Value="240"/>
+  </Style>
+
+  <Style Selector="AutoCompleteBox.mono">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+  </Style>
+
+  <Style Selector="AutoCompleteBox /template/ Border#PART_SuggestionsContainer">
+    <Setter Property="Background" Value="{StaticResource FundoCampo}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="0"/>
+  </Style>
+
+  <!--
+    Campo numerico.
+
+    Largura do que se digita, e nao da coluna. Uma caixa de 850 px para receber
+    "400" nao ajuda ninguem a digitar e empurra o botao que fica ao lado dela
+    para fora da tela — foi exatamente assim que os "Aplicar" sumiram na borda
+    direita dos ajustes.
+
+    Alinhado a direita porque numero se compara pela unidade, nao pela primeira
+    casa.
+  -->
+  <Style Selector="TextBox.num">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="Width" Value="96"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="TextAlignment" Value="Right"/>
+    <Setter Property="MinHeight" Value="30"/>
+    <Setter Property="Padding" Value="8,5"/>
+    <Setter Property="FontSize" Value="13"/>
+  </Style>
+
+  <!-- Caminho de pasta: longo por natureza, ocupa a largura que tiver -->
+  <Style Selector="TextBox.caminho">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="MinHeight" Value="30"/>
+    <Setter Property="Padding" Value="8,5"/>
+    <Setter Property="FontSize" Value="12"/>
+  </Style>
+
+  <Style Selector="ComboBox">
+    <Setter Property="Background" Value="{StaticResource FundoCampo}"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+    <Setter Property="CornerRadius" Value="0"/>
+    <Setter Property="MinHeight" Value="36"/>
+    <Setter Property="FontSize" Value="14"/>
+  </Style>
+
+  <Style Selector="ComboBox /template/ Border#Background">
+    <Setter Property="Background" Value="{StaticResource FundoCampo}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource BordaForte}"/>
+  </Style>
+
+  <Style Selector="ComboBoxItem">
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="CornerRadius" Value="0"/>
+  </Style>
+
+  <Style Selector="Slider">
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="MinHeight" Value="28"/>
+  </Style>
+
+  <Style Selector="Slider /template/ Track#PART_Track">
+    <Setter Property="Height" Value="6"/>
+  </Style>
+
+  <!-- ===================== Ficha ===================== -->
+
+  <!--
+    O painel das telas de bancada e de ajustes: faixa de título em cima,
+    linhas de rótulo e valor embaixo. É o desenho da identificação do ensaio,
+    estendido às duas telas que mais tinham informação apertada.
+
+    Rótulo e valor têm classe própria em cada linha, e não "o segundo filho da
+    grade". Com seletor por posição, um terceiro texto na mesma linha ficava
+    sem estilo — foi o "soltas" em outra fonte, no estado das bobinas.
+  -->
+  <Style Selector="Border.ficha">
+    <Setter Property="Background" Value="{StaticResource FundoPainel}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+  </Style>
+
+  <Style Selector="Border.faixa">
+    <Setter Property="Background" Value="{StaticResource FaixaNormal}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="Padding" Value="16,0,10,0"/>
+    <Setter Property="Height" Value="40"/>
+  </Style>
+
+  <Style Selector="TextBlock.faixa">
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+
+  <!-- Onde o que o painel ajusta fica gravado, no canto da faixa -->
+  <Style Selector="TextBlock.destino">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaTerc}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="0,0,10,0"/>
+  </Style>
+
+  <Style Selector="StackPanel.corpo">
+    <Setter Property="Margin" Value="16,10,16,14"/>
+  </Style>
+
+  <Style Selector="Grid.linha">
+    <Setter Property="MinHeight" Value="30"/>
+  </Style>
+
+  <Style Selector="TextBlock.chave">
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaSec}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+
+  <Style Selector="TextBlock.dado">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="FontSize" Value="14"/>
+    <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="Padding" Value="6,3"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+
+  <!--
+    O valor em desvio.
+
+    A cor vai no próprio número, e não num quadro que aparece embaixo: o quadro
+    empurrava o resto do painel ao surgir, e não dizia qual dos valores estava
+    errado. Assim a linha existe sempre e só muda de cor.
+  -->
+  <Style Selector="TextBlock.dado.desvio">
+    <Setter Property="Background" Value="{StaticResource DesvioFundo}"/>
+    <Setter Property="Foreground" Value="{StaticResource DesvioTinta}"/>
+  </Style>
+
+  <!-- Unidade ao lado de um campo -->
+  <Style Selector="TextBlock.un">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaSec}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="Margin" Value="6,0,0,0"/>
+  </Style>
+
+  <!-- Equivalência em passos, ao lado de um campo em milímetros -->
+  <Style Selector="TextBlock.equiv">
+    <Setter Property="FontFamily" Value="{StaticResource FonteMono}"/>
+    <Setter Property="FontSize" Value="12"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaTerc}"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+  </Style>
+
+  <!-- Subtítulo dentro de uma ficha, e cabeçalho de coluna de tabela -->
+  <Style Selector="TextBlock.secao">
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{StaticResource TintaSec}"/>
+    <Setter Property="VerticalAlignment" Value="Bottom"/>
+  </Style>
+
+  <Style Selector="Border.divisa">
+    <Setter Property="Height" Value="1"/>
+    <Setter Property="Background" Value="{StaticResource Divisa}"/>
+    <Setter Property="Margin" Value="0,10"/>
+  </Style>
+
+  <!--
+    Fileira de botões de largura igual.
+
+    A grade uniforme dá a todas as células o tamanho da maior, e a largura
+    mínima iguala as fileiras entre si: Recuar e Avançar, Ir e Voltar ao zero,
+    Parar e Desligar ficam alinhados em colunas, e não cada um do tamanho da
+    própria palavra.
+  -->
+  <Style Selector="UniformGrid.acoes">
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+    <Setter Property="Margin" Value="0,10,0,0"/>
+  </Style>
+
+  <Style Selector="UniformGrid.acoes > Button">
+    <Setter Property="MinWidth" Value="160"/>
+    <Setter Property="Margin" Value="0,0,8,0"/>
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+  </Style>
+
+  <!-- ===================== Medidor ===================== -->
+
+  <!--
+    Toda leitura analógica vai acompanhada da faixa aceitável desenhada na
+    trilha. Número sozinho obriga o operador a lembrar de cor qual é a faixa
+    boa, e é assim que um valor fora de especificação passa batido.
+  -->
+  <Style Selector="Border.trilha">
+    <Setter Property="Background" Value="{StaticResource Trilha}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Borda}"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="Height" Value="14"/>
+    <Setter Property="HorizontalAlignment" Value="Left"/>
+  </Style>
+
+</Styles>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="640" fill="#ffffff"/>
+
+  <!-- Microcontrolador -->
+  <rect x="390" y="240" width="220" height="150" rx="10" fill="#1f2937"/>
+  <text x="500" y="285" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">ESP32-S3</text>
+  <text x="500" y="310" text-anchor="middle" font-size="13" fill="#d1d5db">ESP-IDF 5.4 · FreeRTOS</text>
+  <text x="500" y="332" text-anchor="middle" font-size="13" fill="#d1d5db">7 tarefas em 2 núcleos</text>
+  <text x="500" y="354" text-anchor="middle" font-size="13" fill="#d1d5db">1 interrupção de timer</text>
+
+  <!-- PC -->
+  <rect x="30" y="40" width="230" height="110" rx="8" fill="#eef4ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="145" y="75" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">Computador</text>
+  <text x="145" y="98" text-anchor="middle" font-size="13" fill="#1e3a8a">programa em C# (Avalonia)</text>
+  <text x="145" y="118" text-anchor="middle" font-size="13" fill="#1e3a8a">conduz o ensaio e grava</text>
+  <text x="145" y="136" text-anchor="middle" font-size="13" fill="#1e3a8a">os resultados</text>
+  <path d="M260,120 C340,120 360,250 395,262" fill="none" stroke="#2563eb" stroke-width="3" marker-start="url(#seta)" marker-end="url(#seta)"/>
+  <text x="362" y="160" font-size="13" font-weight="700" fill="#1e3a8a">USB nativa</text>
+  <text x="362" y="177" font-size="12" fill="#1e3a8a">JSON, 1 mensagem por linha</text>
+  <text x="362" y="193" font-size="12" fill="#1e3a8a">telemetria 5 Hz + 1 Hz</text>
+
+  <!-- I2C -->
+  <rect x="700" y="30" width="270" height="200" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="835" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">Barramento I2C · 400 kHz</text>
+  <text x="720" y="88" font-size="13" fill="#065f46">INA226 · barramento 24 V</text>
+  <text x="950" y="88" text-anchor="end" font-size="13" font-family="Consolas, monospace" fill="#065f46">0x40</text>
+  <text x="720" y="114" font-size="13" fill="#065f46">INA226 · barramento 5 V</text>
+  <text x="950" y="114" text-anchor="end" font-size="13" font-family="Consolas, monospace" fill="#065f46">0x45</text>
+  <text x="720" y="140" font-size="13" fill="#065f46">BME280 · ambiente</text>
+  <text x="950" y="140" text-anchor="end" font-size="13" font-family="Consolas, monospace" fill="#065f46">0x76</text>
+  <text x="720" y="166" font-size="13" fill="#065f46">Display OLED (conector)</text>
+  <text x="950" y="166" text-anchor="end" font-size="13" font-family="Consolas, monospace" fill="#065f46">0x3C</text>
+  <text x="720" y="200" font-size="12" fill="#065f46">um único dono: a tarefa Sensores</text>
+  <text x="720" y="216" font-size="12" fill="#065f46">INA226: 200 ms · BME280: 5 s</text>
+  <path d="M610,270 C660,260 660,170 700,150" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#seta)" marker-start="url(#seta)"/>
+  <text x="668" y="246" font-size="12" fill="#065f46">SDA/SCL</text>
+
+  <!-- ADS1232 -->
+  <rect x="700" y="270" width="270" height="120" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="835" y="297" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">ADS1232 · conversor 24 bits</text>
+  <text x="720" y="322" font-size="13" fill="#9a3412">serial de 2 fios: SCLK e DOUT/DRDY</text>
+  <text x="720" y="342" font-size="13" fill="#9a3412">24 bits + 1 pulso de instrução</text>
+  <text x="720" y="362" font-size="13" fill="#9a3412">10 conversões por segundo</text>
+  <text x="720" y="380" font-size="12" fill="#9a3412">tarefa Força, núcleo 1</text>
+  <path d="M610,315 L700,320" fill="none" stroke="#ea580c" stroke-width="3" marker-end="url(#seta)" marker-start="url(#seta)"/>
+  <rect x="760" y="420" width="150" height="46" rx="6" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="835" y="440" text-anchor="middle" font-size="13" font-weight="700" fill="#9a3412">Célula de carga</text>
+  <text x="835" y="457" text-anchor="middle" font-size="12" fill="#9a3412">ponte, sinal em mV</text>
+  <path d="M835,420 L835,392" fill="none" stroke="#ea580c" stroke-width="2" marker-end="url(#seta)"/>
+
+  <!-- TMC2209 e motor -->
+  <rect x="330" y="470" width="250" height="140" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="455" y="497" text-anchor="middle" font-size="15" font-weight="700" fill="#5b21b6">TMC2209 · driver do motor</text>
+  <text x="350" y="522" font-size="13" fill="#5b21b6">UART de fio único, 115200 bit/s:</text>
+  <text x="350" y="540" font-size="13" fill="#5b21b6">configuração e diagnóstico</text>
+  <text x="350" y="562" font-size="13" fill="#5b21b6">STEP / DIR / EN: os passos</text>
+  <text x="350" y="584" font-size="13" fill="#5b21b6">DIAG: aviso de batente</text>
+  <text x="350" y="602" font-size="12" fill="#5b21b6">detalhes na seção 2</text>
+  <path d="M480,392 L470,470" fill="none" stroke="#7c3aed" stroke-width="3" marker-end="url(#seta)" marker-start="url(#seta)"/>
+  <rect x="640" y="510" width="170" height="60" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="725" y="535" text-anchor="middle" font-size="13" font-weight="700" fill="#5b21b6">Motor NEMA 17</text>
+  <text x="725" y="553" text-anchor="middle" font-size="12" fill="#5b21b6">bobinas A e B, fuso T8</text>
+  <path d="M580,540 L640,540" fill="none" stroke="#7c3aed" stroke-width="3" marker-end="url(#seta)"/>
+
+  <!-- Botões e LED -->
+  <rect x="30" y="280" width="250" height="80" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="155" y="307" text-anchor="middle" font-size="15" font-weight="700" fill="#374151">Botões B1 a B4</text>
+  <text x="155" y="328" text-anchor="middle" font-size="12" fill="#374151">entradas digitais, ativas em nível baixo</text>
+  <text x="155" y="346" text-anchor="middle" font-size="12" fill="#374151">filtro RC de 1 ms, lidas a cada 10 ms</text>
+  <path d="M280,320 L390,320" fill="none" stroke="#6b7280" stroke-width="3" marker-end="url(#seta)"/>
+  <rect x="30" y="400" width="250" height="80" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+  <text x="155" y="427" text-anchor="middle" font-size="15" font-weight="700" fill="#374151">LED WS2812D</text>
+  <text x="155" y="448" text-anchor="middle" font-size="12" fill="#374151">1 fio, 800 kHz, 24 bits de cor</text>
+  <text x="155" y="466" text-anchor="middle" font-size="12" fill="#374151">gerado pelo periférico RMT</text>
+  <path d="M400,385 C340,420 320,440 282,440" fill="none" stroke="#6b7280" stroke-width="3" marker-end="url(#seta)"/>
+</svg>

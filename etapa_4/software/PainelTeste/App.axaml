@@ -1,0 +1,20 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PainelTeste.App"
+             RequestedThemeVariant="Light">
+
+  <!--
+    Tema claro, e não escuro como no painel anterior.
+
+    A paleta da ANSI/ISA-101 é cinza médio com tinta escura, e o tema escuro do
+    Fluent brigava com ela: cada controle vinha com fundo escuro e texto claro
+    por baixo dos estilos, e qualquer canto que os estilos não cobrissem
+    aparecia invertido.
+  -->
+
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://PainelTeste/Estilo/Isa101.axaml"/>
+  </Application.Styles>
+
+</Application>

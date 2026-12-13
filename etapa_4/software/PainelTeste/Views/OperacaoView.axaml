@@ -1,0 +1,524 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PainelTeste.ViewModels"
+             xmlns:m="using:PainelTeste.Modelo"
+             x:Class="PainelTeste.Views.OperacaoView"
+             x:DataType="vm:OperacaoViewModel">
+
+  <!--
+    O miolo muda; a geografia não.
+
+    A coluna da esquerda é a única coisa que troca de conteúdo entre as seis
+    etapas. A lateral de progresso e o rodapé de ações ficam onde estão do começo
+    ao fim do ensaio, e é isso que permite ao operador apertar o botão certo sem
+    reler a tela a cada etapa.
+  -->
+
+  <Grid RowDefinitions="*,Auto" ColumnDefinitions="*,300">
+
+    <!-- ===================== Miolo ===================== -->
+    <ScrollViewer Grid.Row="0" Grid.Column="0" Padding="32,26">
+      <Panel>
+
+        <!-- ========== 1 · Identificação ========== -->
+        <!-- Largura fixa, e não máxima. Alinhado à esquerda com largura
+             máxima, o painel mede o que o conteúdo pede — e uma caixa de
+             texto pede mais a cada letra digitada: a ficha inteira cresceria
+             enquanto o operador escreve. -->
+        <StackPanel Spacing="16" IsVisible="{Binding NaIdentificacao}"
+                    Width="640" HorizontalAlignment="Left">
+
+          <!-- Por que o ensaio parou. Primeiro da tela: a interrupção pode ter
+               acontecido com o operador longe da bancada, e é a primeira coisa
+               que ele precisa ver quando voltar. -->
+          <Border Background="{StaticResource DesvioFundo}" Padding="14,10"
+                  IsVisible="{Binding Interrupcao, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock FontSize="13" TextWrapping="Wrap"
+                       Foreground="{StaticResource DesvioTinta}"
+                       Text="{Binding Interrupcao}"/>
+          </Border>
+
+          <!--
+            Um painel com cabeçalho, rótulo à esquerda e campo à direita.
+
+            Antes eram títulos soltos com a caixa embaixo de cada um, jogados
+            na tela. Em grade, os quatro campos se leem como uma ficha só, e o
+            olho desce pela coluna dos campos sem ter de pular os rótulos.
+
+            Os três campos de texto sugerem o que já foi digitado em ensaios
+            anteriores. Além de poupar digitação, é o que impede o mesmo modelo
+            de aparecer escrito de três jeitos no relatório.
+          -->
+          <Border Classes="painel" Padding="0">
+            <StackPanel>
+              <Border Background="{StaticResource FaixaNormal}" Padding="18,11"
+                      BorderBrush="{StaticResource Borda}" BorderThickness="0,0,0,1">
+                <TextBlock Classes="titulo" FontSize="15" Text="IDENTIFICAÇÃO DO ENSAIO"/>
+              </Border>
+
+              <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,12,Auto,12,Auto,12,Auto"
+                    Margin="18,16,18,18">
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Classes="rot"
+                           VerticalAlignment="Center" Text="OPERADOR"/>
+                <AutoCompleteBox Grid.Row="0" Grid.Column="1" FilterMode="Contains"
+                                 Text="{Binding Operador, Mode=TwoWay}"
+                                 ItemsSource="{Binding SugestoesOperador}"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Classes="rot"
+                           VerticalAlignment="Center" Text="ORDEM DE SERVIÇO"/>
+                <AutoCompleteBox Grid.Row="2" Grid.Column="1" Classes="mono" FilterMode="Contains"
+                                 Text="{Binding Os, Mode=TwoWay}"
+                                 ItemsSource="{Binding SugestoesOs}"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Classes="rot"
+                           VerticalAlignment="Center" Text="MODELO DO PROTETOR"/>
+                <AutoCompleteBox Grid.Row="4" Grid.Column="1" FilterMode="Contains"
+                                 Text="{Binding Modelo, Mode=TwoWay}"
+                                 ItemsSource="{Binding SugestoesModelo}"/>
+
+                <TextBlock Grid.Row="6" Grid.Column="0" Classes="rot"
+                           VerticalAlignment="Center" Text="TIPO"/>
+                <ComboBox Grid.Row="6" Grid.Column="1" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding Tipos}"
+                          SelectedItem="{Binding Tipo}"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <!-- O que falta para Iniciar e Continuar liberarem. Aparece só quando
+               falta algo: botão desabilitado sem explicação é o que faz o
+               operador clicar três vezes e desistir. -->
+          <Border Background="{StaticResource DesvioFundo}" Padding="14,10"
+                  IsVisible="{Binding TextoImpedimento, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock FontSize="13" TextWrapping="Wrap"
+                       Foreground="{StaticResource DesvioTinta}"
+                       Text="{Binding TextoImpedimento}"/>
+          </Border>
+
+          <Border Background="{StaticResource DesvioFundo}" Padding="14,10"
+                  IsVisible="{Binding AvisoOsAberta, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock FontSize="13" TextWrapping="Wrap"
+                       Foreground="{StaticResource DesvioTinta}"
+                       Text="{Binding AvisoOsAberta}"/>
+          </Border>
+
+          <Border Background="{StaticResource DesvioFundo}" Padding="14,10"
+                  IsVisible="{Binding Parametros.ForaDaNorma}">
+            <TextBlock FontSize="13" TextWrapping="Wrap"
+                       Foreground="{StaticResource DesvioTinta}"
+                       Text="Parâmetros fora da norma. O arquivo sai marcado como não conforme."/>
+          </Border>
+
+          <!--
+            Ensaios começados em outro dia.
+
+            As amostras são protetores diferentes e não precisam ser medidas no
+            mesmo dia; o que não se interrompe é cada amostra. A lista mostra o
+            que já fechou, e Continuar retoma na amostra seguinte.
+          -->
+          <Border Classes="painel" Padding="0" IsVisible="{Binding HaAbertos}">
+            <StackPanel>
+              <Border Background="{StaticResource FaixaNormal}" Padding="18,11">
+                <TextBlock Classes="titulo" FontSize="15" Text="ENSAIOS EM ANDAMENTO"/>
+              </Border>
+
+              <ItemsControl ItemsSource="{Binding Abertos}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:EnsaioAbertoItem">
+                    <Border BorderBrush="{StaticResource Borda}" BorderThickness="0,1,0,0"
+                            Padding="18,12">
+                      <Grid ColumnDefinitions="*,Auto,Auto">
+                        <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                          <TextBlock FontSize="14" FontWeight="SemiBold"
+                                     Foreground="{StaticResource Tinta}"
+                                     TextTrimming="CharacterEllipsis"
+                                     Text="{Binding Titulo}"/>
+                          <TextBlock Classes="nota" Text="{Binding Detalhe}"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Margin="14,0,0,0" FontWeight="SemiBold"
+                                Content="{Binding TextoContinuar}"
+                                IsEnabled="{Binding PodeContinuar}"
+                                Command="{Binding ContinuarCommand}"/>
+                        <Button Grid.Column="2" Margin="8,0,0,0"
+                                Background="{StaticResource FundoLateral}"
+                                Content="Descartar"
+                                Command="{Binding DescartarCommand}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ========== 2 · Preparando ========== -->
+        <!--
+          A etapa que não pede nada: faz.
+
+          Só aparece quando a placa está sem origem — depois de ligada, por
+          exemplo. A bancada procura o fim de curso sozinha e o operador só é
+          chamado quando chega a vez dele. Com a origem de pé, o ensaio vai
+          direto ao preparo e esta tela nem aparece.
+        -->
+        <StackPanel Spacing="0" IsVisible="{Binding Preparando}">
+          <TextBlock Classes="titulo" Text="{Binding TextoPreparativo}"/>
+
+          <TextBlock Classes="nota" FontSize="14" LineHeight="21" MaxWidth="460"
+                     Margin="0,10,0,0" Text="{Binding DetalhePreparativo}"/>
+        </StackPanel>
+
+        <!-- ========== 3 · Preparo ========== -->
+        <!-- Só a instrução. O Testar foi para o rodapé, ao lado da ação que
+             ele antecede, e a carga sobre o prato já está no cabeçalho. -->
+        <StackPanel Spacing="0" IsVisible="{Binding NoPreparo}">
+          <TextBlock Classes="instrucao" MaxWidth="620"
+                     Text="{Binding TextoInstrucaoPreparo}"/>
+        </StackPanel>
+
+        <!-- ========== 4 · Medindo ========== -->
+        <StackPanel Spacing="0" IsVisible="{Binding Medindo}">
+
+          <!-- O que a bancada está fazendo enquanto o protetor é recolocado.
+               Na acomodação some: a contagem e a força já dizem tudo. -->
+          <TextBlock Classes="rot" Margin="0,0,0,10" Text="{Binding TextoFase}"
+                     IsVisible="{Binding Reposicionando}"/>
+
+          <!-- Durante a tara, o andamento dela. São cinco segundos de leitura
+               promediada com o prato vazio, e sem barra pareceriam travamento. -->
+          <StackPanel Margin="0,0,0,8" IsVisible="{Binding TarandoNaMedicao}">
+            <TextBlock Classes="nota" MaxWidth="460" Margin="0,0,0,8"
+                       Text="Com o protetor no ar e o motor desligado, a placa tira um zero novo. É o que cancela a deriva térmica da célula entre uma medição e a seguinte."/>
+            <Border Classes="trilha" Width="300" Height="10" HorizontalAlignment="Left">
+              <Canvas ClipToBounds="False">
+                <Border Background="{StaticResource Tinta}" Height="8" Canvas.Top="0"
+                        Canvas.Left="0" Width="{Binding LarguraProgresso}"/>
+              </Canvas>
+            </Border>
+          </StackPanel>
+
+          <!-- Colunas de largura fixa. Com estrela e MaxWidth, alinhada à
+               esquerda, a grade media o conteúdo e a segunda coluna começava
+               colada no fim da barra de tempo. -->
+          <Grid ColumnDefinitions="240,64,Auto" HorizontalAlignment="Left"
+                IsVisible="{Binding !Reposicionando}">
+
+            <StackPanel Grid.Column="0" Spacing="10">
+              <TextBlock Classes="rot" Text="FALTAM"/>
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <TextBlock Classes="destaque" FontSize="54" Text="{Binding TextoRestante}"/>
+                <TextBlock Classes="unidade" FontSize="20" Text="s"
+                           VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+              </StackPanel>
+              <Border Classes="trilha" Width="200" Height="10" HorizontalAlignment="Left"
+                      Margin="0,4,0,0">
+                <Canvas ClipToBounds="False">
+                  <Border Background="{StaticResource Tinta}" Height="8" Canvas.Top="0"
+                          Canvas.Left="0" Width="{Binding LarguraDecorrido}"/>
+                </Canvas>
+              </Border>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Spacing="10">
+              <TextBlock Classes="rot" Text="FORÇA"/>
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <TextBlock Classes="destaque" FontSize="54" Text="{Binding Estado.TextoForca}"/>
+                <TextBlock Classes="unidade" FontSize="20" Text="N"
+                           VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+              </StackPanel>
+            </StackPanel>
+
+          </Grid>
+
+          <!-- Acomodação: a norma pede o valor de um instante, mas quem opera
+               precisa ver a tendência. Força ainda subindo no fim indica
+               protetor mal assentado, e isso não aparece num número só. -->
+          <Border Classes="painel" Margin="0,26,0,0">
+            <StackPanel Spacing="14">
+              <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Grid.Column="0" Classes="rot" Text="ACOMODAÇÃO DA FORÇA"/>
+                <TextBlock Grid.Column="1" Classes="nota" HorizontalAlignment="Right"
+                           Text="o valor que vale é o do instante final"/>
+              </Grid>
+
+              <Border BorderBrush="{StaticResource Borda}" BorderThickness="1,0,0,1"
+                      Height="110">
+                <ItemsControl ItemsSource="{Binding Traco}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="1"
+                                  VerticalAlignment="Bottom"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="m:Barra">
+                      <Border Width="4" Background="{StaticResource Preenche}"
+                              VerticalAlignment="Bottom"
+                              Height="{Binding AlturaPx}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+
+            </StackPanel>
+          </Border>
+
+        </StackPanel>
+
+        <!-- ========== 5 · Amostra fechada ========== -->
+        <StackPanel Spacing="0" IsVisible="{Binding NoFimDaAmostra}">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,22">
+            <TextBlock Classes="titulo" Text="AMOSTRA"/>
+            <TextBlock Classes="titulo" Text="{Binding NumeroAmostra}"/>
+            <TextBlock Classes="titulo" Text="CONCLUÍDA"/>
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal" Spacing="34" Margin="0,0,0,26">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="rot" Text="FORÇA DE ARCO"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="destaque" Text="{Binding AmostraAtual.TextoMedia}"/>
+                <TextBlock Classes="unidade" FontSize="18" Text="N"
+                           VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="rot" Text="DESVIO PADRÃO"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="destaque" Text="{Binding AmostraAtual.TextoDesvio}"/>
+                <TextBlock Classes="unidade" FontSize="18" Text="N"
+                           VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="rot" Text="MENOR · MAIOR"/>
+              <TextBlock Classes="val" FontSize="22" Text="{Binding AmostraAtual.TextoFaixa}"/>
+            </StackPanel>
+          </StackPanel>
+
+          <Border Classes="painel">
+            <StackPanel Spacing="14">
+              <TextBlock Classes="rot" Text="AS MEDIÇÕES · O TRAÇO É A MÉDIA"/>
+
+              <Panel Height="110">
+                <ItemsControl ItemsSource="{Binding AmostraAtual.Barras}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="m:Barra">
+                      <Border Background="{StaticResource Preenche}" Margin="2,0"
+                              VerticalAlignment="Bottom"
+                              Height="{Binding AlturaPx}"/>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Background="{StaticResource BordaForte}" Height="1"
+                        VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                        Margin="{Binding MargemLinhaMedia}"/>
+              </Panel>
+
+              <TextBlock Classes="nota"
+                         Text="A escala é a faixa das medições, não desde o zero: o que este gráfico mostra é a dispersão entre elas."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <!-- ========== 6 · Ensaio fechado ========== -->
+        <StackPanel Spacing="0" IsVisible="{Binding NoFimDoEnsaio}">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,22">
+            <StackPanel Grid.Column="0" Spacing="5">
+              <TextBlock Classes="titulo" Text="ENSAIO CONCLUÍDO"/>
+              <TextBlock Classes="nota"
+                         Text="{Binding EnsaioFechado.TotalMedicoes, StringFormat='{}{0} medições · EN 13819-1'}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="6">
+              <TextBlock Classes="rot" Text="FORÇA DE ARCO"/>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="destaque" FontSize="40"
+                           Text="{Binding EnsaioFechado.Media, StringFormat='{}{0:N2}'}"/>
+                <TextBlock Classes="unidade" FontSize="17" Text="N"
+                           VerticalAlignment="Bottom" Margin="0,0,0,5"/>
+              </StackPanel>
+              <TextBlock Classes="nota"
+                         Text="{Binding EnsaioFechado.DesvioEntreAmostras, StringFormat='desvio {0:N2} N entre amostras'}"/>
+            </StackPanel>
+          </Grid>
+
+          <Border Classes="painel" Padding="0">
+            <StackPanel>
+              <Grid Background="{StaticResource FaixaNormal}"
+                    ColumnDefinitions="90,*,110,170,160">
+                <TextBlock Grid.Column="0" Classes="rot" Margin="16,10" Text="AMOSTRA"/>
+                <TextBlock Grid.Column="1" Classes="rot" Margin="16,10" Text="MÉDIA"
+                           HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="2" Classes="rot" Margin="16,10" Text="DESVIO"
+                           HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="3" Classes="rot" Margin="16,10" Text="MENOR · MAIOR"
+                           HorizontalAlignment="Right"/>
+                <TextBlock Grid.Column="4" Classes="rot" Margin="16,10" Text="AMBIENTE"
+                           HorizontalAlignment="Right"/>
+              </Grid>
+
+              <ItemsControl ItemsSource="{Binding EnsaioFechado.Amostras}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="m:Amostra">
+                    <Border BorderBrush="{StaticResource Divisa}" BorderThickness="0,1,0,0">
+                      <Grid ColumnDefinitions="90,*,110,170,160">
+                        <TextBlock Grid.Column="0" FontSize="13" Margin="16,11"
+                                   Foreground="{StaticResource Tinta}"
+                                   Text="{Binding Numero}"/>
+                        <TextBlock Grid.Column="1" Classes="val" FontSize="13" Margin="16,11"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding TextoMedia}"/>
+                        <TextBlock Grid.Column="2" Classes="val" FontSize="13" Margin="16,11"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding TextoDesvio}"/>
+                        <TextBlock Grid.Column="3" Classes="val" FontSize="13" Margin="16,11"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding TextoFaixa}"/>
+                        <TextBlock Grid.Column="4" Classes="val" FontSize="13" Margin="16,11"
+                                   HorizontalAlignment="Right"
+                                   Text="{Binding TextoAmbiente}"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Classes="nota" Margin="0,16,0,0" MaxWidth="620"
+                     Text="Ao salvar, o arquivo sai em formato longo: uma linha por medição, com amostra, instante, força e ambiente. A planilha agrupa como precisar."/>
+          <TextBlock Classes="val" FontSize="12" Margin="0,8,0,0"
+                     Foreground="{StaticResource TintaSec}"
+                     Text="{Binding Parametros.PastaSaida}"/>
+        </StackPanel>
+
+      </Panel>
+    </ScrollViewer>
+
+    <!-- ===================== Progresso: nunca muda de forma ===================== -->
+    <Border Grid.Row="0" Grid.Column="1" Background="{StaticResource FundoLateral}"
+            BorderBrush="{StaticResource Borda}" BorderThickness="1,0,0,0">
+      <ScrollViewer Padding="24,24">
+        <StackPanel Spacing="22">
+
+          <StackPanel Spacing="10">
+            <TextBlock Classes="rot" Text="AMOSTRA"/>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Classes="val" FontSize="30" Text="{Binding NumeroAmostra}"/>
+              <TextBlock Classes="unidade" FontSize="15" Text="{Binding TextoAmostra}"
+                         VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding MarcasAmostra}" Height="10">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <UniformGrid Rows="1"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Marca">
+                  <Border Background="{Binding Fundo}" Margin="0,0,2,0"
+                          BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="10">
+            <TextBlock Classes="rot" Text="MEDIÇÃO"/>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Classes="val" FontSize="30" Text="{Binding NumeroMedicao}"/>
+              <TextBlock Classes="unidade" FontSize="15" Text="{Binding TextoMedicao}"
+                         VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding MarcasMedicao}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Horizontal"/>
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="vm:Marca">
+                  <Border Width="18" Height="18" Margin="0,0,4,4"
+                          Background="{Binding Fundo}"
+                          BorderBrush="{StaticResource Borda}" BorderThickness="1"/>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <StackPanel Spacing="4" IsVisible="{Binding TemParcial}">
+            <Border Height="1" Background="{StaticResource Divisa}" Margin="0,0,0,14"/>
+            <TextBlock Classes="rot" Text="PARCIAL DA AMOSTRA" Margin="0,0,0,6"/>
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <TextBlock Classes="val" FontSize="26" Text="{Binding AmostraAtual.TextoMedia}"/>
+              <TextBlock Classes="unidade" FontSize="14" Text="N"
+                         VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+            </StackPanel>
+            <TextBlock Classes="nota"
+                       Text="{Binding AmostraAtual.TextoDesvio, StringFormat='desvio {0} N'}"/>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <Border Height="1" Background="{StaticResource Divisa}" Margin="0,0,0,14"/>
+            <TextBlock Classes="rot" Text="AMOSTRAS FECHADAS" Margin="0,0,0,6"/>
+            <ItemsControl ItemsSource="{Binding Fechadas}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="m:Amostra">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+                    <TextBlock Grid.Column="0" FontSize="13"
+                               Foreground="{StaticResource TintaSec}"
+                               Text="{Binding Numero}"/>
+                    <TextBlock Grid.Column="1" Classes="val" FontSize="13"
+                               Text="{Binding TextoMedia}"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- ===================== Ações: sempre no mesmo canto ===================== -->
+    <!--
+      A ação principal nunca sai do canto esquerdo. Testar entra ao lado dela só
+      no preparo, que é a única etapa em que existe; a secundária some quando
+      não há segunda ação que faça sentido.
+
+      À direita, a última notícia do ensaio — e só ela. A linha de estado da
+      janela, com a narração de cada comando, não aparece nesta tela.
+    -->
+    <Border Grid.Row="1" Grid.ColumnSpan="2" Classes="barra" Padding="24,14"
+            BorderBrush="{StaticResource BordaForte}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+        <Button Grid.Column="0" Classes="principal"
+                Content="{Binding AcaoPrincipal}"
+                IsEnabled="{Binding PodeAvancar}"
+                Command="{Binding AvancarCommand}"/>
+        <Button Grid.Column="1" Classes="secundaria" Margin="12,0,0,0"
+                Content="Testar"
+                IsVisible="{Binding NoPreparo}"
+                IsEnabled="{Binding PodeTestar}"
+                Command="{Binding TestarCommand}"/>
+        <Button Grid.Column="2" Classes="secundaria" Margin="12,0,0,0"
+                Content="{Binding AcaoSecundaria}"
+                IsVisible="{Binding TemAcaoSecundaria}"
+                Command="{Binding RecuarCommand}"/>
+        <TextBlock Grid.Column="3" FontSize="13" VerticalAlignment="Center"
+                   Margin="20,0,0,0" MaxLines="2"
+                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                   Foreground="{StaticResource Tinta}"
+                   Text="{Binding Mensagem}"/>
+      </Grid>
+    </Border>
+
+  </Grid>
+</UserControl>
